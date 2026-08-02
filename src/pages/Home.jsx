@@ -1,9 +1,7 @@
-import { forwardRef, useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import Petals from '../components/Petals.jsx'
 import Music from '../components/Music.jsx'
-import Countdown from '../components/Countdown.jsx'
-import RsvpForm from '../components/RsvpForm.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { WEDDING } from '../lib/config.js'
 import useGuest from '../lib/useGuest.js'
@@ -14,322 +12,328 @@ const fmtDate = (iso) =>
 
 export default function Home() {
   const [open, setOpen] = useState(false)
-  const [letterDone, setLetterDone] = useState(false)
   const { guest, token, loading } = useGuest()
-
   if (loading) return null
-
   return (
     <div className="min-h-screen bg-transparent text-[var(--ink)] relative">
-      {open && <Music />}
-      {open && <Petals />}
-      {!open && <Cover onOpen={() => setOpen(true)} guest={guest} />}
-      {open && letterDone && <Body token={token} guest={guest} />}
-      {open && !letterDone && (
-        <LetterIntro key="letter" onDone={() => setLetterDone(true)} />
-      )}
+      <AnimatePresence mode="wait">
+        {!open ? (
+          <motion.div key="splash" exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.7, ease: 'easeOut' }}>
+            <Splash onOpen={() => setOpen(true)} guest={guest} />
+          </motion.div>
+        ) : (
+          <motion.div key="inv" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}>
+            <Invitation guest={guest} token={token} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
 
-/* ================= AMPLOP PEMBUKA ================= */
-// Amplop muncul, flap terbuka (rotateX 3D), lalu surat naik, semua fade.
-function LetterIntro({ onDone }) {
-  const [phase, setPhase] = useState('closed') // closed -> open -> done
-  useEffect(() => {
-    const t1 = setTimeout(() => setPhase('open'), 900) // flap mulai buka
-    const t2 = setTimeout(() => setPhase('done'), 2200) // fade keluar
-    const t3 = setTimeout(onDone, 3000)
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const overlayGone = phase === 'done'
-  return (
-    <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center"
-        style={{ background: 'radial-gradient(circle at 50% 30%, #fff, var(--accent-soft) 80%)' }}
-        initial={{ opacity: 1 }}
-        animate={{ opacity: overlayGone ? 0 : 1, transition: { duration: .7 } }}
-      >
-        {/* Amplop */}
-        <motion.div
-          className="relative w-[min(92vw,440px)] h-72 overflow-hidden rounded-lg"
-          initial={{ y: 80, opacity: 0, scale: .9 }}
-          animate={{ y: 0, opacity: 1, scale: 1, transition: { duration: .55 } }}
-        >
-          {/* tubuh amplop + dekorasi (hilang saat terbuka, sisa surat) */}
-          <motion.div
-            className="absolute inset-0"
-            initial={{ opacity: 1 }}
-            animate={{ opacity: phase === 'open' ? 0 : 1 }}
-            transition={{ duration: .45 }}
-          >
-          {/* tubuh amplop */}
-          <div className="absolute inset-0 bg-[coral] rounded-lg shadow-2xl"
-            style={{ background: 'linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff))' }} />
-          {/* segitiga samping bawah (bukaan) */}
-          <div className="absolute bottom-0 left-0 right-0 h-1/2"
-            style={{ background: 'radial-gradient(circle at 50% 0%, rgba(0,0,0,.18), transparent 70%)' }} />
-          </motion.div>
-          {/* surat (kertas elegan) — tersembunyi dulu, naik keluar saat flap buka */}
-          <motion.div
-            className="absolute left-4 right-4 top-4 rounded-md shadow-xl overflow-hidden"
-            style={{ height: '76%', background: 'linear-gradient(180deg, #fffdf9, #fdf4e8)' }}
-            initial={{ y: 260, opacity: 0, scale: .95 }}
-            animate={phase === 'open' ? { y: 0, opacity: 1, scale: 1.05 } : { y: 260, opacity: 0, scale: .95 }}
-            transition={{ duration: .6, ease: 'easeOut' }}
-          >
-            {/* border ganda gold */}
-            <div className="absolute inset-2 rounded" style={{ border: '1px solid color-mix(in srgb, var(--gold) 55%, transparent)' }} />
-            <div className="absolute inset-3.5 rounded" style={{ border: '1px solid color-mix(in srgb, var(--gold) 30%, transparent)' }} />
-            {/* isi doa */}
-            <div className="relative px-6 pt-16 pb-8 text-center" style={{ color: 'var(--ink)' }}>
-              <div className="mx-auto flex items-center gap-3 text-[var(--gold)] text-sm">
-                <span className="h-px w-8 bg-current opacity-60" />❧<span className="h-px w-8 bg-current opacity-60" />
-              </div>
-              <p className="font-serif text-lg mt-4 italic" style={{ color: 'var(--gold)' }}>Doa Restu &amp; Kehadiran</p>
-              <div className="mt-4 flex justify-center gap-2 text-[var(--gold)] text-xs">
-                <span>✦</span>
-                <div className="h-1 w-16 self-center rounded-full opacity-50" style={{ background: 'var(--gold)' }} />
-                <span>✦</span>
-              </div>
-            </div>
-          </motion.div>
-          {/* flap atas (buka rotateX, lalu hilang bersama amplop) */}
-          <motion.div
-            className="absolute top-0 left-0 right-0 h-1/2 origin-top [transform-style:preserve-3d]"
-            style={{ background: 'linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 80%, #fff))', borderBottomLeftRadius: '100% 50%', borderBottomRightRadius: '100% 50%', boxShadow: '0 2px 6px rgba(0,0,0,.18)' }}
-            initial={{ rotateX: 0 }}
-            animate={phase === 'open' ? { rotateX: -165, opacity: 0 } : { rotateX: 0, opacity: 1 }}
-            transition={{ duration: .7 }}
-          />
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
-  )
-}
-
-/* ================= COVER ================= */
-function Cover({ onOpen, guest }) {
+/* ================= SPLASH / COVER ================= */
+function Splash({ onOpen, guest }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center text-center px-6 relative overflow-hidden"
-      style={{ background: 'radial-gradient(circle at 50% 28%, #fff 0%, var(--accent-soft) 34%, color-mix(in srgb, var(--accent-soft) 40%, #fff) 72%, #fcecf1 100%)' }}>
-      <img src={WEDDING.heroPhoto} alt="" className="absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-multiply" />
-      <div className="absolute inset-0 opacity-30" style={{ background: 'radial-gradient(circle, #fff 1px, transparent 1.6px)', backgroundSize: '28px 28px' }} />
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 30%, rgba(255,255,255,.30), rgba(255,255,255,.75))' }} />
-      <div className="relative z-10 text-white" style={{ textShadow: '0 2px 14px rgba(74,20,40,.45)' }}>
-        <p className="tracking-[0.4em] uppercase text-sm opacity-90">Undangan Pernikahan</p>
-        <h1 className="font-serif text-5xl md:text-6xl mt-4 leading-tight">
-          {WEDDING.groom}
-          <span className="block text-2xl md:text-3xl my-2 italic opacity-80">&</span>
-          {WEDDING.bride}
+      style={{ background: 'linear-gradient(180deg, var(--accent-soft), var(--bg) 150%)' }}>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="z-10">
+        <p className="text-sm tracking-[0.4em] uppercase" style={{ color: 'var(--accent)' }}>The Wedding Of</p>
+        <h1 className="font-esthetic text-6xl md:text-7xl mt-3" style={{ color: 'var(--accent)' }}>
+          {WEDDING.groom.split(' ')[0]} &amp; {WEDDING.bride.split(' ')[0]}
         </h1>
-        <p className="mt-4 tracking-[0.3em] uppercase text-sm">{fmtDate(WEDDING.date)}</p>
-        <p className="mt-10 text-sm opacity-90">
-          Kepada Yth. Bapak/Ibu/Saudara/i<br /><span className="text-lg font-semibold">{guest}</span>
-        </p>
+        <p className="mt-4 text-sm opacity-70">{fmtDate(WEDDING.date)}</p>
+        <p className="mt-6 text-sm italic opacity-80">Kepada Yth. <span className="font-semibold not-italic" style={{ color: 'var(--accent)' }}>{guest || 'Tamu Undangan'}</span></p>
         <button onClick={onOpen}
-          className="mt-8 px-10 py-3.5 rounded-full bg-white text-[var(--accent)] font-semibold tracking-widest uppercase text-sm hover:scale-105 transition-transform shadow-xl">
-          Buka Undangan
+          className="mt-10 px-8 py-3 rounded-full text-white tracking-[0.2em] uppercase text-sm hover:opacity-90 transition"
+          style={{ background: 'var(--accent)' }}>
+          Open Invitation
         </button>
-      </div>
+      </motion.div>
+      <div className="absolute inset-0 z-0 opacity-40"
+        style={{ background: 'radial-gradient(circle, #fff 1px, transparent 1.6px)', backgroundSize: '30px 30px' }} />
     </div>
   )
 }
 
-/* ================= BODY ================= */
-function Body({ token, guest }) {
+/* ================= INVITATION LENGKAP ================= */
+function Invitation({ guest, token }) {
   return (
     <>
-      <Hero />
-
-      <SectionPk>
-        <p className="italic leading-relaxed text-center text-lg max-w-xl mx-auto">
-          Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.
-        </p>
-      </SectionPk>
-
-      <div className="flex items-center justify-center gap-4 my-2 text-[var(--gold)]">
-        <span className="h-px w-16 bg-current opacity-50" />
-        <span className="text-xl">✦</span>
-        <span className="h-px w-16 bg-current opacity-50" />
-      </div>
-
-      <SectionPk id="couple">
-        <Title>Mempelai</Title>
-        <div className="flex flex-wrap gap-10 justify-center items-center mt-6 max-w-4xl">
-          <Person name={WEDDING.groom} role="Mempelai Pria" parents={WEDDING.groomParents} icon="🤵" />
-          <div className="text-5xl italic text-[var(--accent)] font-serif">&</div>
-          <Person name={WEDDING.bride} role="Mempelai Wanita" parents={WEDDING.brideParents} icon="👰" photo={WEDDING.heroPhoto} />
-        </div>
-      </SectionPk>
-
-      <div className="flex items-center justify-center gap-4 my-2 text-[var(--gold)]">
-        <span className="h-px w-16 bg-current opacity-50" />
-        <span className="text-xl">✦</span>
-        <span className="h-px w-16 bg-current opacity-50" />
-      </div>
-
-      <SectionPk id="event">
-        <Title>Acara</Title>
-        <div className="grid gap-6 md:grid-cols-2 w-full max-w-3xl mx-auto mt-6">
-          {WEDDING.events.map((ev, i) => (
-            <Reveal key={ev.label} delay={i * 0.12} className="w-full">
-              <EventCard ev={ev} guest={guest} />
-            </Reveal>
-          ))}
-        </div>
-      </SectionPk>
-
-      <section id="rsvp" className="min-h-[70vh] flex flex-col items-center justify-center text-center px-6 py-24"
-        style={{ background: 'radial-gradient(circle at 50%, var(--accent-soft), var(--bg))' }}>
-        <Reveal>
-          <Title>Konfirmasi Kehadiran</Title>
-          {guest && <p className="mb-2 text-lg font-semibold" style={{ color: 'var(--accent)' }}>Yth. {guest}</p>}
-          <p className="max-w-md italic leading-relaxed mb-8">
-            Mohon konfirmasi kehadiran Anda sebelum <b>{fmtDate(WEDDING.rsvpDeadline)}</b>.
-          </p>
-          <RsvpForm token={token} />
-        </Reveal>
-      </section>
-
-      <GallerySection />
-      <div className="flex items-center justify-center gap-4 my-2 text-[var(--gold)]">
-        <span className="h-px w-16 bg-current opacity-50" />
-        <span className="text-xl">✦</span>
-        <span className="h-px w-16 bg-current opacity-50" />
-      </div>
-      <WishSection guest={guest} />
-      <div className="flex items-center justify-center gap-4 my-2 text-[var(--gold)]">
-        <span className="h-px w-16 bg-current opacity-50" />
-        <span className="text-xl">✦</span>
-        <span className="h-px w-16 bg-current opacity-50" />
-      </div>
-      <ProtocolSection />
-      <ClosingSection />
-      <NavDock />
+      <Music />
+      <Petals />
+      <main>
+        {[
+          <Hero key="h" guest={guest} />, <Opening key="o" />, <Couple key="c" />, <Ayah key="a" />,
+          <Story key="s" />, <CountdownSection key="t" />, <Events key="e" />,
+          <Gallery key="g" />, <MapsSection key="m" />, <Gift key="gf" />, <WishSection key="w" guest={guest} token={token} />, <Closing key="cl" />,
+        ].map((el, i) => <Reveal key={i} delay={i * 0.05}>{el}</Reveal>)}
+      </main>
+      <Footer />
+      <BottomNav />
     </>
   )
 }
 
-/* ================= SUBSECTIONS ================= */
-const SectionPk = forwardRef(function SectionPk({ id, children }, ref) {
+/* ================= HERO ================= */
+function Hero({ guest }) {
   return (
-    <section ref={ref} id={id} className="flex flex-col items-center justify-center text-center px-6 py-20 max-w-5xl mx-auto">
-      <Reveal className="w-full flex flex-col items-center">{children}</Reveal>
+    <section id="beranda" className="relative text-center pt-24 pb-10"
+      style={{ background: 'radial-gradient(circle at 50% 20%, var(--accent-soft), var(--bg) 70%)' }}>
+      <h1 className="font-esthetic pt-5 pb-4 font-medium" style={{ fontSize: '2.25rem', color: 'var(--accent)' }}>Undangan Pernikahan</h1>
+      <h2 className="font-esthetic text-4xl my-4" style={{ color: 'var(--accent)' }}>{WEDDING.shortName}</h2>
+      <img src={WEDDING.heroPhoto} alt="Pasangan" className="w-44 h-44 rounded-full object-cover shadow-xl mx-auto my-6" style={{ border: '4px solid var(--accent-soft)' }} />
+      <p className="text-sm opacity-70">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+      <p className="font-esthetic text-3xl mt-1" style={{ color: 'var(--accent)' }}>{guest || 'Tamu Undangan'}</p>
+      <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer"
+        className="mt-6 inline-block px-6 py-2 rounded-full text-sm border-2"
+        style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>Save Google Calendar</a>
     </section>
   )
-})
+}
 
-function Title({ children }) {
+/* ================= OPENING ================= */
+function Opening() {
   return (
-    <h2 className="font-serif text-3xl md:text-4xl font-semibold text-gradient">{children}</h2>
+    <section className="px-6 py-14 text-center"
+      style={{ background: 'radial-gradient(circle at 50% 0%, var(--accent-soft) 0%, var(--bg) 75%)' }}>
+      <p className="font-arabic text-3xl" style={{ color: 'var(--accent)' }}>{WEDDING.bismillah}</p>
+      <h2 className="font-esthetic text-4xl mt-4 font-semibold" style={{ color: 'var(--accent)' }}>{WEDDING.assalamualaikum}</h2>
+      <p className="mt-3 italic opacity-75 max-w-xl mx-auto">{WEDDING.opening}</p>
+    </section>
   )
 }
 
-function Hero() {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], [0, -60])
+/* ================= MEMPELAI ================= */
+function Couple() {
   return (
-    <SectionPk id="top" ref={ref}>
-      <motion.div style={{ y, border: '4px solid var(--accent-soft)' }} className="w-40 h-40 md:w-44 md:h-44 rounded-full overflow-hidden shadow-2xl mb-8 will-change-transform">
-        <img src={WEDDING.heroPhoto} alt="Pasangan" className="w-full h-full object-cover" />
-      </motion.div>
-      <p className="text-sm tracking-[0.35em] uppercase text-[var(--gold)]">Assalamu&apos;alaikum Wr. Wb</p>
-      <p className="italic leading-relaxed text-center text-lg mt-4 max-w-xl">
-        Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.
-      </p>
-      <div className="w-14 h-px bg-[var(--gold)] my-8" />
-      <h1 className="font-serif text-4xl md:text-6xl font-semibold text-gradient">{WEDDING.groom}</h1>
-      <div className="my-3 text-[var(--gold)] text-2xl italic">&</div>
-      <h1 className="font-serif text-4xl md:text-6xl font-semibold text-gradient">{WEDDING.bride}</h1>
-      <p className="mt-6 text-[var(--gold)] tracking-wider">{fmtDate(WEDDING.date)}</p>
-      <Countdown />
-    </SectionPk>
-  )
-}
-
-function Person({ name, role, parents, icon, photo }) {
-  return (
-    <div className="max-w-xs text-center">
-      <div className="w-36 h-36 rounded-full mx-auto overflow-hidden flex items-center justify-center text-5xl"
-        style={photo ? {} : { background: 'linear-gradient(145deg, var(--accent-soft), var(--accent))', boxShadow: '0 10px 30px rgba(0,0,0,.15)' }}>
-        {photo ? <img src={photo} alt={name} className="w-full h-full object-cover" /> : icon}
+    <section id="mempelai" className="px-6 py-14 text-center" style={{ background: 'var(--accent-soft)' }}>
+      <div className="max-w-3xl mx-auto">
+      <p className="text-xs tracking-[0.4em] uppercase" style={{ color: 'var(--accent)' }}>Bismillah</p>
+      <h2 className="font-esthetic text-4xl py-4 m-0" style={{ color: 'var(--accent)' }}>Calon Mempelai</h2>
+      <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-14 mt-10">
+        <Reveal direction="left" delay={0.1}>
+          <div className="max-w-xs">
+            <img src={WEDDING.heroPhoto} alt="Mempelai" className="w-36 h-36 rounded-full object-cover mx-auto shadow-lg" style={{ filter: 'saturate(1.1)' }} />
+            <h3 className="font-esthetic text-4xl mt-4" style={{ color: 'var(--accent)' }}>{WEDDING.brideFull}</h3>
+            <p className="mt-2 text-sm opacity-75">{WEDDING.brideDesc}</p>
+          </div>
+        </Reveal>
+        <div className="font-esthetic text-5xl" style={{ color: 'var(--accent)' }}>&amp;</div>
+        <Reveal direction="right" delay={0.2}>
+          <div className="max-w-xs">
+            <img src={WEDDING.heroPhoto} alt="Mempelai" className="w-36 h-36 rounded-full object-cover mx-auto shadow-lg" />
+            <h3 className="font-esthetic text-4xl mt-4" style={{ color: 'var(--accent)' }}>{WEDDING.groomFull}</h3>
+            <p className="mt-2 text-sm opacity-75">{WEDDING.groomDesc}</p>
+          </div>
+        </Reveal>
       </div>
-      <h3 className="font-serif text-2xl mt-5">{name}</h3>
-      <p className="text-xs tracking-[0.3em] uppercase mt-2 mb-3" style={{ color: 'var(--gold)' }}>{role}</p>
-      <p className="italic text-sm leading-relaxed opacity-80">{parents}</p>
-    </div>
+      </div>
+    </section>
   )
 }
 
-function EventCard({ ev, guest }) {
-  const href = ev.link === 'rsvp' ? (guest ? '#rsvp' : null) : ev.link === 'maps' ? WEDDING.mapsUrl : null
+/* ================= AYAT ================= */
+function Ayah() {
   return (
-    <div className="bg-white glow-card rounded-2xl px-6 py-7">
-      <p className="text-xs tracking-[0.35em] uppercase font-semibold" style={{ color: 'var(--gold)' }}>{ev.label}</p>
-      <div className="w-10 h-px bg-current opacity-40 my-3" style={{ color: 'var(--gold)' }} />
-      <p className="text-sm">{fmtDate(WEDDING.date)}</p>
-      <p className="text-sm opacity-70 my-1">{ev.time}</p>
-      <p className="mt-3 font-medium" style={{ color: 'var(--accent)' }}>{ev.place}</p>
-      {href && (
-        <a href={href} {...(ev.link === 'maps' ? { target: '_blank', rel: 'noreferrer' } : {})}
-          className="mt-4 inline-block px-6 py-2 rounded-full text-sm font-semibold border-2"
-          style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
-          {ev.linkText}
-        </a>
+    <section className="px-6 py-14 text-center">
+      <div className="mx-auto max-w-2xl bg-white rounded-2xl p-8"
+        style={{ border: '2px solid var(--gold)', background: 'linear-gradient(180deg,#fff,#fffdf5)', boxShadow: '0 12px 40px rgba(169,138,59,.12)' }}>
+      <div className="font-arabic text-3xl mb-4" style={{ color: 'var(--accent)' }}>﴿ ﴾</div>
+      <h3 className="font-esthetic text-3xl" style={{ color: 'var(--accent)' }}>Allah Subhanahu Wa Ta&#39;ala berfirman</h3>
+      <p className="mt-4 italic text-lg">{WEDDING.ayah.text}</p>
+      <p className="mt-2 text-sm" style={{ color: 'var(--gold)' }}>{WEDDING.ayah.ref}</p>
+      </div>
+    </section>
+  )
+}
+
+/* ================= KISAH CINTA / STORY ================= */
+function Story() {
+  const [show, setShow] = useState(false)
+  return (
+    <section className="px-6 py-10 text-center">
+      <div className="section-box text-center max-w-xl">
+        <p className="text-xs tracking-[0.4em] uppercase" style={{ color: 'var(--accent)' }}>Our Story</p>
+        <h2 className="font-esthetic text-4xl py-4 m-0" style={{ color: 'var(--accent)' }}>{WEDDING.storyTitle}</h2>
+        <button onClick={() => setShow(true)}
+          className="mt-6 px-6 py-2 rounded-full text-white text-sm"
+          style={{ background: 'var(--accent)' }}>Lihat Story</button>
+      </div>
+      {show && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6" onClick={() => setShow(false)}>
+          <div className="max-w-md bg-white rounded-2xl p-8 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-esthetic text-4xl text-center" style={{ color: 'var(--accent)' }}>{WEDDING.storyTitle}</h3>
+            {WEDDING.story.map((p, i) => <p key={i} className="mt-4 text-sm leading-relaxed opacity-80 text-justify">{p}</p>)}
+            <button onClick={() => setShow(false)} className="mt-6 w-full py-2 rounded-full bg-black/80 text-white text-sm">Tutup</button>
+          </div>
+        </div>
       )}
-    </div>
+    </section>
   )
 }
 
-/* ================= GALERI ================= */
-const PLACEHOLDER_PHOTOS = [
-  { label: 'P1', tone: '#E0557A' },
-  { label: 'P2', tone: '#C9962E' },
-  { label: 'P3', tone: '#B78B4A' },
-  { label: 'P4', tone: '#E87BA0' },
-]
-
-function GallerySection() {
-  const photos = WEDDING.gallery.length ? WEDDING.gallery : PLACEHOLDER_PHOTOS
-  const [openIdx, setOpenIdx] = useState(null)
+/* ================= COUNTDOWN ================= */
+function CountdownSection() {
+  const [t, setT] = useState(diff())
+  function diff() {
+    const d = Math.max(0, new Date(WEDDING.date).getTime() - Date.now())
+    return { hari: Math.floor(d / 86400000), jam: Math.floor(d / 3600000) % 24, menit: Math.floor(d / 60000) % 60, detik: Math.floor(d / 1000) % 60 }
+  }
+  useEffect(() => { const id = setInterval(() => setT(diff()), 1000); return () => clearInterval(id) }, [])
+  const cells = [['Hari', t.hari], ['Jam', t.jam], ['Menit', t.menit], ['Detik', t.detik]]
   return (
-    <SectionPk>
-      <Title>Galeri</Title>
-      <p className="italic text-sm opacity-60 mt-2 mb-8">Momen bahagia perjalanan kami</p>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 w-full max-w-3xl">
-        {photos.map((p, i) => (
-          <Reveal key={i} delay={i * 0.1} className="w-full">
-            <button onClick={() => setOpenIdx(i)}
-              className="aspect-square rounded-2xl flex items-center justify-center text-white font-serif text-2xl overflow-hidden bg-[var(--accent-soft)] w-full">
-              {typeof p === 'string'
-                ? <img src={p} alt={`Galeri ${i + 1}`} className="w-full h-full object-cover" />
-                : `❤ ${p.label}`}
-            </button>
+    <section id="tanggal" className="px-6 py-16 text-center"
+      style={{ background: 'linear-gradient(135deg, var(--accent), #8a4450 60%, var(--accent))' }}>
+      <div className="text-white">
+      <h2 className="font-esthetic text-4xl py-4 m-0 text-white">Moment Bahagia</h2>
+      <p className="mt-4 text-sm opacity-90 max-w-xl mx-auto">{WEDDING.openingFirst}</p>
+      <div className="flex justify-center gap-4 mt-8 flex-wrap">
+        {cells.map(([label, v], di) => (
+          <Reveal key={label} delay={di * 0.1}>
+            <div className="min-w-[84px] bg-white/15 backdrop-blur rounded-2xl py-5 px-3 text-center" style={{ border: '1px solid rgba(255,255,255,.25)' }}>
+              <div className="text-4xl font-semibold leading-none text-white">{String(v).padStart(2, '0')}</div>
+              <div className="mt-2 text-[11px] tracking-[0.2em] uppercase opacity-80">{label}</div>
+            </div>
           </Reveal>
         ))}
       </div>
-      {openIdx !== null && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6" onClick={() => setOpenIdx(null)}>
-          <img src={photos[openIdx]} alt="Galeri besar" className="max-h-[85vh] max-w-full rounded-xl" />
+      <p className="mt-8 font-semibold text-white/90">{fmtDate(WEDDING.date)}</p>
+      </div>
+    </section>
+  )
+}
+
+/* ================= ACARA ================= */
+function Events() {
+  return (
+    <section className="px-6 py-10">
+      <div className="section-box">
+      <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+        {WEDDING.events.map((ev, i) => (
+          <Reveal key={i} direction={i % 2 === 0 ? 'left' : 'right'} delay={i * 0.1}>
+            <div className="bg-white rounded-2xl p-8 text-center shadow" style={{ borderTop: '4px solid var(--accent)' }}>
+              <p className="text-xs tracking-[0.3em] uppercase font-semibold" style={{ color: 'var(--accent)' }}>{ev.label}</p>
+              <p className="mt-3 text-xl">{ev.time}</p>
+              <p className="text-sm opacity-70">{ev.title}</p>
+              <p className="mt-2 text-[var(--gold)] text-sm">{ev.place}</p>
+              <div className="mt-5 flex justify-center gap-3">
+                <a href={ev.map} target="_blank" rel="noreferrer" className="px-5 py-2 rounded-full text-xs border-2" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>Lihat Google Maps</a>
+                <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer" className="px-5 py-2 rounded-full text-xs" style={{ background: 'var(--accent)', color: '#fff' }}>Save The Date</a>
+              </div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      </div>
+    </section>
+  )
+}
+
+/* ================= MAPS ================= */
+function MapsSection() {
+  return (
+    <section className="mt-8 px-6 py-16 text-center"
+      style={{ background: 'linear-gradient(180deg, var(--bg), #fff 60%)', borderTop: '1px solid var(--accent-soft)' }}>
+      <p className="italic opacity-75">{WEDDING.courtesy}</p>
+      <a href={WEDDING.mapsUrl} target="_blank" rel="noreferrer"
+        className="mt-6 inline-block px-8 py-3 rounded-full text-white text-sm shadow"
+        style={{ background: 'var(--accent)' }}>Lihat Google Maps</a>
+      <p className="mt-4 text-sm opacity-70 max-w-xl mx-auto">{WEDDING.address}</p>
+    </section>
+  )
+}
+
+/* ================= GALERI (2 CAROUSEL, seperti demo) ================= */
+function Gallery() {
+  const [idxs, setIdxs] = useState([0, 0])
+  const [big, setBig] = useState(null)
+  const setIdx = (c, i, n) => setIdxs((prev) => { const p = [...prev]; p[c] = (i + n) % n; return p })
+  return (
+    <section id="galeri" className="px-6 py-14" style={{ background: 'var(--accent-soft)' }}>
+      <div className="max-w-4xl mx-auto">
+      <h2 className="font-esthetic text-4xl py-4 m-0 text-center" style={{ color: 'var(--accent)' }}>Galeri</h2>
+      <div className="flex flex-col md:flex-row gap-8 max-w-4xl mx-auto mt-8">
+        {[0, 1].map((c) => {
+          const slice = WEDDING.gallery.slice(c * 3, c * 3 + 3)
+          const n = slice.length
+          const i = idxs[c] % n
+          return (
+            <Reveal key={c} direction={c === 0 ? 'left' : 'right'} className="w-full md:w-1/2">
+              <div className="relative">
+                <motion.img
+                  key={i}
+                  src={slice[i]}
+                  alt={`Galeri ${c + 1} slide ${i + 1}`}
+                  initial={{ opacity: 0, scale: 1.04 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                  onClick={() => setBig(slice[i])}
+                  className="w-full aspect-square object-cover rounded-2xl shadow-lg cursor-pointer"
+                />
+                <button onClick={() => setIdx(c, idxs[c] - 1, n)}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 backdrop-blur shadow flex items-center justify-center text-2xl hover:bg-white transition" aria-label={`carousel ${c + 1} prev`}>‹</button>
+                <button onClick={() => setIdx(c, idxs[c] + 1, n)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 backdrop-blur shadow flex items-center justify-center text-2xl hover:bg-white transition" aria-label={`carousel ${c + 1} next`}>›</button>
+              </div>
+              <div className="flex justify-center gap-2 mt-3">
+                {slice.map((_, d) => (
+                  <span key={d} className={`h-2 rounded-full transition-all ${d === i ? 'w-5' : 'w-2'}`} style={{ background: d === i ? 'var(--accent)' : 'var(--accent-soft)' }} />
+                ))}
+              </div>
+            </Reveal>
+          )
+        })}
+      </div>
+      </div>
+      {big && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6" onClick={() => setBig(null)}>
+          <img src={big} alt="Galeri besar" className="max-h-[85vh] max-w-full rounded-xl" />
         </div>
       )}
-    </SectionPk>
+    </section>
+  )
+}
+
+/* ================= LOVE GIFT ================= */
+function Gift() {
+  const [open, setOpen] = useState(false)
+  return (
+    <section className="px-6 py-10 text-center">
+      <div className="section-box">
+      <h2 className="font-esthetic text-4xl py-4 m-0" style={{ color: 'var(--accent)' }}>Love Gift</h2>
+      <p className="mt-3 italic text-sm opacity-75">Dengan hormat, bagi Anda yang ingin memberikan tanda kasih kepada kami, dapat melalui:</p>
+      <div className="max-w-md mx-auto mt-6 bg-white rounded-2xl p-6 shadow">
+        <div className="flex justify-between items-center">
+          <div className="text-left">
+            <p className="text-xs tracking-[0.2em] uppercase text-[var(--gold)]">Transfer</p>
+            <p className="mt-1 font-semibold" style={{ color: 'var(--accent)' }}>Ahmad &amp; Rahayu</p>
+          </div>
+          <button onClick={() => setOpen((v) => !v)} className="px-4 py-2 rounded-full text-white text-xs" style={{ background: 'var(--accent)' }}>Info</button>
+        </div>
+        {open && (
+          <div className="mt-4 text-left space-y-2 border-t pt-4" style={{ borderColor: 'var(--accent-soft)' }}>
+            {WEDDING.giftRegistry.map((g, i) => (
+              <p key={i} className="text-sm"><span className="opacity-70">{g.title}:</span> <span className="font-medium">{g.value}</span></p>
+            ))}
+          </div>
+        )}
+      </div>
+      </div>
+    </section>
   )
 }
 
 /* ================= UCAPAN & DOA ================= */
-function WishSection({ guest }) {
+const MAX_WISH_PER_GUEST = 2
+function WishSection({ guest, token }) {
   const [nama, setNama] = useState(guest || '')
   const [pesan, setPesan] = useState('')
+  const [hadir, setHadir] = useState('')
   const [wishes, setWishes] = useState([])
   const [sending, setSending] = useState(false)
+  const [wishMsg, setWishMsg] = useState(null) // {ok,text}
 
-  // Load ucapan tersimpan dari DB.
   useEffect(() => {
     if (!supabase) return
     supabase.from('ucapan').select('*').order('created_at', { ascending: false }).limit(50)
@@ -338,102 +342,121 @@ function WishSection({ guest }) {
 
   const send = async (e) => {
     e.preventDefault()
-    if (!nama.trim() || !pesan.trim()) return
-    const row = { nama: nama.trim(), pesan: pesan.trim() }
+    const nm = nama.trim().slice(0, 60)
+    const msg = pesan.trim().slice(0, 300)
+    setWishMsg(null)
+    if (!nm || !msg) return
+
     if (supabase) {
       setSending(true)
-      const { error } = await supabase.from('ucapan').insert(row)
+      try {
+        // anti-spam: batasi jumlah ucapan per nama
+        const { count, error: cntErr } = await supabase
+          .from('ucapan').select('id', { count: 'exact', head: true }).eq('nama', nm)
+        if (cntErr) throw cntErr
+        if (count >= MAX_WISH_PER_GUEST) {
+          setWishMsg({ ok: false, text: `Batas ${MAX_WISH_PER_GUEST} ucapan per nama. Terima kasih.` })
+          setSending(false)
+          return
+        }
+        const { error } = await supabase.from('ucapan').insert({ nama: nm, pesan: msg })
+        if (error) throw error
+        if (hadir && token) {
+          const r = await supabase.from('rsvp').insert({ nama: nm, status: hadir, jumlah_orang: 1, ucapan: msg, guest_token: token })
+          if (r.error) throw r.error
+        }
+        setWishMsg({ ok: true, text: 'Ucapan terkirim. Terima kasih 🙏' })
+      } catch (err) {
+        setWishMsg({ ok: false, text: 'Gagal mengirim: ' + err.message })
+      }
       setSending(false)
-      if (error) return
     }
-    setWishes((w) => [{ ...row }, ...w])
+    setWishes((w) => [{ nama: nm, pesan: msg }, ...w])
     setPesan('')
   }
 
+  const input = 'w-full px-4 py-3 border rounded-lg text-sm bg-transparent'
   return (
-    <SectionPk>
-      <Title>Ucapan & Doa</Title>
-      <p className="italic text-sm opacity-60 mt-2 mb-6">Kirimkan doa & ucapan untuk kedua mempelai</p>
-      <form onSubmit={send} className="w-full max-w-md bg-white glow-card rounded-2xl p-6 flex flex-col gap-3">
-        <input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" required
-          className="w-full px-4 py-3 border rounded-full text-sm" style={{ borderColor: 'var(--accent-soft)' }} />
-        <textarea value={pesan} onChange={(e) => setPesan(e.target.value)} placeholder="Tulis ucapan & doa" required rows={3}
-          className="w-full px-4 py-3 border rounded-2xl text-sm resize-none" style={{ borderColor: 'var(--accent-soft)' }} />
-        <button disabled={sending} className="py-3 rounded-full text-white font-semibold text-sm tracking-wider disabled:opacity-60" style={{ background: 'var(--accent)' }}>
-          {sending ? 'Mengirim…' : 'Kirim Ucapan'}
+    <section id="ucapan" className="px-6 py-14"
+      style={{ background: 'linear-gradient(180deg, var(--bg) 0%, var(--accent-soft) 100%)' }}>
+      <h2 className="font-esthetic text-4xl py-4 m-0 text-center" style={{ color: 'var(--accent)' }}>Ucapan &amp; Doa</h2>
+      <form onSubmit={send} className="max-w-md mx-auto bg-white rounded-2xl p-6 shadow flex flex-col gap-3 mt-8">
+        <input className={input} placeholder="Nama" maxLength={60} style={{ borderColor: 'var(--accent-soft)' }} value={nama} onChange={(e) => setNama(e.target.value)} required />
+        <select className={input} value={hadir} onChange={(e) => setHadir(e.target.value)} style={{ borderColor: 'var(--accent-soft)' }}>
+          <option value="" disabled>Konfirmasi Presensi</option>
+          <option value="hadir">✅ Datang</option>
+          <option value="tidak">❌ Berhalangan</option>
+        </select>
+        <textarea className={input} rows={3} maxLength={300} placeholder="Ucapan & Doa" style={{ borderColor: 'var(--accent-soft)' }} value={pesan} onChange={(e) => setPesan(e.target.value)} required />
+        <button disabled={sending} className="py-3 rounded-lg text-white text-sm font-semibold disabled:opacity-60" style={{ background: 'var(--accent)' }}>
+          {sending ? 'Mengirim…' : 'Send'}
         </button>
       </form>
-      <div className="w-full max-w-md flex flex-col gap-3 mt-6">
+      {wishMsg && (
+        <p className="max-w-md mx-auto mt-4 text-sm text-center"
+          style={{ color: wishMsg.ok ? 'var(--accent)' : '#b3261e' }}>{wishMsg.text}</p>
+      )}
+      <div className="max-w-md mx-auto flex flex-col gap-3 mt-6 max-h-[300px] overflow-y-auto pr-1">
         {wishes.map((w, i) => (
-          <div key={i} className="bg-white glow-card rounded-2xl p-4 text-left">
-            <p className="font-semibold text-sm">{w.nama}</p>
-            <p className="text-sm opacity-70 mt-1">"{w.pesan}"</p>
+          <div key={i} className="bg-white rounded-2xl p-5 shadow text-left">
+            <p className="font-semibold" style={{ color: 'var(--accent)' }}>{w.nama}</p>
+            <p className="mt-1 text-sm opacity-80">{w.pesan}</p>
           </div>
         ))}
+        {wishes.length === 0 && <p className="text-center text-sm italic opacity-50">Belum ada ucapan. Jadilah yang pertama.</p>}
       </div>
-    </SectionPk>
-  )
-}
-
-/* ================= PROTOKOL ================= */
-const PROTOCOLS = [
-  { icon: '😷', text: 'Datang dengan Badan Sehat' },
-  { icon: '🧼', text: 'Menjaga Kebersihan Area' },
-  { icon: '🤧', text: 'Terapkan Etika Batuk/Bersin' },
-  { icon: '🤝', text: 'Saling Menghormati & Peduli' },
-]
-
-function ProtocolSection() {
-  return (
-    <SectionPk>
-      <Title>Protokol Kesehatan</Title>
-      <p className="italic text-sm opacity-60 mt-2 mb-6">Acara ini diselenggarakan dengan mematuhi protokol kesehatan.</p>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-3xl">
-        {PROTOCOLS.map((p, i) => (
-          <Reveal key={i} delay={i * 0.1} className="w-full">
-            <div className="bg-white glow-card rounded-2xl p-5 flex flex-col items-center gap-2 text-center">
-              <span className="text-3xl">{p.icon}</span>
-              <span className="text-xs font-medium">{p.text}</span>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </SectionPk>
+    </section>
   )
 }
 
 /* ================= PENUTUP ================= */
-function ClosingSection() {
+function Closing() {
   return (
-    <footer className="py-16 text-center text-white px-6"
-      style={{ background: 'radial-gradient(circle at 50%, var(--accent), #5d2a40)' }}>
-      <p className="italic max-w-md mx-auto leading-relaxed">
-        Atas kehadiran saudara/i & doa restunya, kami ucapkan terima kasih.
-      </p>
-      <div className="w-14 h-px bg-white/50 mx-auto my-6" />
-      <h3 className="font-serif text-3xl">{WEDDING.shortName}</h3>
-      <p className="mt-3 text-xs uppercase tracking-[0.3em] opacity-80">E-Invitation</p>
-      <p className="mt-6 text-xs opacity-70">Wassalamu&apos;alaikum Wr. Wb</p>
+    <section className="px-6 py-16 text-center text-white"
+      style={{ background: 'linear-gradient(135deg, var(--accent), #4a1c22)' }}>
+      <div className="max-w-xl mx-auto">
+      <p className="italic opacity-90 text-white">{WEDDING.thankText}</p>
+      <h2 className="font-esthetic text-4xl mt-6 font-semibold text-white">{WEDDING.closingAku}</h2>
+      <p className="font-arabic text-3xl mt-4 text-white/90">{WEDDING.hamdalah}</p>
+      </div>
+    </section>
+  )
+}
+
+/* ================= FOOTER ================= */
+function Footer() {
+  return (
+    <footer className="pb-24 pt-6 text-center text-xs opacity-60 border-t" style={{ borderColor: 'var(--accent-soft)' }}>
+      <p className="font-esthetic text-2xl" style={{ color: 'var(--accent)' }}>{WEDDING.shortName}</p>
+      <p className="mt-1">Build with ❤ · {fmtDate(WEDDING.date)}</p>
     </footer>
   )
 }
 
-/* ================= NAV DOCK ================= */
-const NAV = [
-  { id: 'top', icon: '🏠', label: 'Home' },
-  { id: 'couple', icon: '💑', label: 'Mempelai' },
-  { id: 'event', icon: '📅', label: 'Acara' },
-  { id: 'rsvp', icon: '✉️', label: 'RSVP' },
-]
-
-function NavDock() {
+/* ================= BOTTOM NAV ================= */
+const NAV_ICONS = {
+  home: <path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" />,
+  couple: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
+  calendar: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
+  gallery: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
+  wishes: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+}
+function Icon({ name }) {
   return (
-    <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex gap-1 bg-white/90 backdrop-blur rounded-full shadow-xl px-2 py-1.5">
-      {NAV.map((n) => (
-        <a key={n.id} href={`#${n.id}`} title={n.label}
-          className="px-4 py-2 rounded-full text-sm hover:opacity-70 transition-opacity flex flex-col items-center leading-none"
-          style={{ color: 'var(--accent)' }}>
-          <span className="text-lg">{n.icon}</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
+      className="w-6 h-6">{NAV_ICONS[name]}</svg>
+  )
+}
+
+function BottomNav() {
+  const items = [['#beranda', 'home'], ['#mempelai', 'couple'], ['#tanggal', 'calendar'], ['#galeri', 'gallery'], ['#ucapan', 'wishes']]
+  return (
+    <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 bg-white/90 backdrop-blur rounded-full shadow-lg px-2 py-2"
+      style={{ border: '1px solid var(--accent-soft)', boxShadow: '0 10px 30px rgba(0,0,0,.12)' }}>
+      {items.map(([h, name], i) => (
+        <a key={i} href={h}
+          className="px-3 py-2 rounded-full text-[var(--accent)] opacity-70 hover:opacity-100 hover:bg-[var(--accent-soft)] transition" aria-label={name}>
+          <Icon name={name} />
         </a>
       ))}
     </nav>

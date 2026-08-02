@@ -2,11 +2,23 @@
 
 html { scroll-behavior: smooth; }
 body {
-  font-family: 'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Josefin Sans', 'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   color: var(--ink);
   background-color: #fffefc;
   background-attachment: fixed;
+}
+.font-esthetic { font-family: 'Sacramento', cursive; }
+.font-arabic { font-family: 'Noto Naskh Arabic', serif; }
+/* Kotak section */
+.section-box {
+  background: #fff;
+  border: 1px solid var(--accent-soft);
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 40px rgba(114, 47, 55, .07);
+  padding: 2.5rem 1.5rem;
+  max-width: 64rem;
+  margin-inline: auto;
 }
 /* Latar foto pengantin, samar, di belakang konten. */
 body::before {
