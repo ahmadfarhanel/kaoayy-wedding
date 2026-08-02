@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background-color: #fffefc;
+  background-attachment: fixed;
+}
+/* Latar foto pengantin, samar, di belakang konten. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.82) 55%),
+    url('./assets/background.jpg');
+  background-repeat: no-repeat;
+  background-size: cover, cover;
+  background-position: center;
+}
+
+/* ===== Aksen ===== */
+.text-gradient {
+  background: linear-gradient(120deg, var(--accent), var(--gold) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.frame {
+  border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  outline-offset: 10px;
+  border-radius: 4px;
+}
+.glow-card {
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--accent) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 1.25rem;
+  background: rgba(255,255,255,.82);
+  backdrop-filter: blur(6px);
+}
+.glow-card:hover {
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--accent) 36%, transparent);
+}
+
+/* ===== Petal glow ===== */
+.petal-gold {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 65%, transparent));
+}
+
+/* ===== Ornament divider ===== */
+.ornament {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+}
+.ornament::before, .ornament::after {
+  content: ''; height: 1.5px; width: 56px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.ornament::after { background: linear-gradient(90deg, var(--gold), transparent); }
+
+/* ===== Custom scrollbar ===== */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 8px; }

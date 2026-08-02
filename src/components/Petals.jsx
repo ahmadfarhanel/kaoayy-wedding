@@ -1,0 +1,45 @@
+import { useMemo } from 'react'
+
+export default function Petals({ count = 26 }) {
+  const petals = useMemo(() =>
+    Array.from({ length: count }).map((_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      size: 6 + Math.random() * 16,
+      dur: 9 + Math.random() * 10,
+      delay: Math.random() * 10,
+      gold: Math.random() > 0.75,
+      blur: Math.random() > 0.7,
+      round: Math.random() > 0.4, // true=petal, false=dot
+    })),
+  [count])
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-[5] overflow-hidden">
+      {petals.map((p) => (
+        <span
+          key={p.id}
+          className={p.blur ? 'petal-gold' : ''}
+          style={{
+            position: 'absolute',
+            left: p.left + '%',
+            top: -40,
+            width: p.size,
+            height: p.size,
+            borderRadius: p.round ? '100% 0 100% 0' : '50%',
+            background: p.gold
+              ? 'var(--gold)'
+              : p.blur
+              ? 'radial-gradient(circle, var(--accent), transparent)'
+              : 'var(--accent-soft)',
+            opacity: p.blur ? 0.7 : 0.45,
+            filter: p.blur ? 'blur(2px)' : 'none',
+            animation: `fall ${p.dur}s linear infinite`,
+            animationDelay: p.delay + 's',
+          }}
+        />
+      ))}
+      <style>{`@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}`}</style>
+    </div>
+  )
+}
