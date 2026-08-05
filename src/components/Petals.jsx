@@ -36,6 +36,7 @@ export default function Petals({ count = 16 }) {
             filter: p.blur ? 'blur(2px)' : 'none',
             animation: `fall ${p.dur}s linear infinite`,
             animationDelay: p.delay + 's',
+            willChange: 'transform',
           }}
         />
       ))}

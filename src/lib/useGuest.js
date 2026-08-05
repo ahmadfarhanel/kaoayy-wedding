@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../supabaseClient.js'
+import { getSupabase } from './lazySupabase.js'
 import { tokenFromQuery } from '../lib/csv.js'
 
 // Resolve token + guest name from URL ?to=...
@@ -12,8 +12,9 @@ export default function useGuest() {
 
   useEffect(() => {
     if (!token) return setLoading(false)
-    if (!supabase) return setLoading(false)
     ;(async () => {
+      const supabase = await getSupabase()
+      if (!supabase) return setLoading(false)
       const { data } = await supabase.from('tamu').select('nama').eq('token', token).maybeSingle()
       if (data?.nama) setGuest(data.nama)
       setLoading(false)

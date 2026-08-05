@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import Petals from '../components/Petals.jsx'
 import Music from '../components/Music.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { WEDDING } from '../lib/config.js'
 import useGuest from '../lib/useGuest.js'
-import { supabase } from '../supabaseClient.js'
+import { getSupabase } from '../lib/lazySupabase.js'
 
 const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -21,18 +20,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-transparent text-[var(--ink)] relative">
       <Music />
-      <AnimatePresence mode="wait">
-        {!open ? (
-          <motion.div key="splash" exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.7, ease: 'easeOut' }}>
-            <Splash onOpen={() => setOpen(true)} guest={guest} />
-          </motion.div>
-        ) : (
-          <motion.div key="inv" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}>
-            <Invitation guest={guest} token={token} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {!open ? <Splash onOpen={() => setOpen(true)} guest={guest} /> : <div className="page-enter"><Invitation guest={guest} token={token} /></div>}
     </div>
   )
 }
@@ -47,16 +35,16 @@ function Splash({ onOpen, guest }) {
     window.setTimeout(onOpen, 2200)
   }
   return (
-    <div className="cover-shell min-h-[100svh] flex flex-col items-center justify-center text-center px-6 relative overflow-hidden text-white">
-      <img src={WEDDING.heroPhoto} alt="" className="cover-photo" />
-      <div className="cover-overlay" /><div className="cover-grain" /><div className="cover-frame" />
-      <div className="cover-bloom bloom-left" aria-hidden="true"><i /><i /><i /><i /></div>
-      <div className="cover-bloom bloom-right" aria-hidden="true"><i /><i /><i /><i /></div>
-      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }} className="z-10 max-w-xl w-full">
-        <p className="eyebrow text-[#ead8b5]">Undangan Pernikahan</p>
-        <h1 className="font-esthetic hero-name text-6xl sm:text-7xl md:text-8xl mt-4 text-gradient leading-[1.1]">
-          {WEDDING.bride.split(' ')[0]} &amp; {WEDDING.groom.split(' ')[1]}
-        </h1>
+    <div className="cover-shell invitation-cover min-h-[100svh] flex flex-col items-center justify-center text-center px-6 relative overflow-hidden">
+      <div className="cover-grain" /><div className="cover-frame" />
+      <div className="embossed-bloom embossed-top-left" aria-hidden="true"><i /><i /><i /></div>
+      <div className="embossed-bloom embossed-top-right" aria-hidden="true"><i /><i /><i /></div>
+      <div className="embossed-bloom embossed-bottom-left" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="embossed-bloom embossed-bottom-right" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="cover-content z-10 max-w-xl w-full">
+        <div className="cover-monogram" aria-hidden="true"><span>R</span><i>&amp;</i><span>F</span></div>
+        <p className="cover-youre">You&#39;re</p>
+        <h1 className="cover-invited">Invited</h1>
         <button onClick={openEnvelope} className={`envelope-wrap mt-8 ${opening ? 'is-open' : ''}`} aria-label="Buka amplop undangan">
           <span className="envelope-card">
             <span className="envelope-card-ornament">✦</span>
@@ -71,10 +59,13 @@ function Splash({ onOpen, guest }) {
           <span className="envelope-front" />
           <span className="envelope-seal">R <i>&amp;</i> F</span>
         </button>
-        <button onClick={openEnvelope} disabled={opening} className="mt-8 text-[10px] uppercase tracking-[.28em] text-white/75 hover:text-white transition disabled:opacity-0">
-          Sentuh seal untuk membuka
+        <div className="cover-recipient">
+          <span>Dear,</span><strong>{guest || 'Tamu Undangan'}</strong>
+        </div>
+        <button onClick={openEnvelope} disabled={opening} className="cover-open-button disabled:opacity-0">
+          Buka Undangan
         </button>
-      </motion.div>
+      </div>
     </div>
   )
 }
@@ -103,14 +94,14 @@ function Hero({ guest }) {
     <section id="beranda" className="editorial-hero">
       <div className="editorial-hero-copy">
         <p className="section-kicker">Perayaan cinta kami</p>
-        <h1><span>Ayu</span><i>&amp;</i><span>Farhan</span></h1>
+        <h1><span>Rahayu</span><i>&amp;</i><span>Farhan</span></h1>
         <div className="editorial-date"><strong>30</strong><span>Januari<br />2027</span></div>
         <p className="hero-invite">Dengan penuh sukacita mengundang</p>
         <p className="hero-guest">{guest || 'Tamu Undangan'}</p>
         <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer" className="editorial-link">Simpan tanggal <span>→</span></a>
       </div>
       <div className="editorial-hero-visual">
-        <img src={WEDDING.heroPhoto} alt="Ayu dan Farhan" fetchPriority="high" />
+        <img src={WEDDING.heroPhoto} alt="Rahayu dan Farhan" fetchPriority="high" />
         <div className="hero-vertical-text">Dua jiwa · satu cerita · selamanya</div>
       </div>
     </section>
@@ -120,10 +111,10 @@ function Hero({ guest }) {
 /* ================= OPENING ================= */
 function Opening() {
   return (
-    <section className="editorial-opening">
-      <div className="opening-arabic"><p>{WEDDING.bismillah}</p><span>بِسْمِ اللَّهِ</span></div>
+    <section className="editorial-opening opening-simple">
+      <div className="opening-floral-mark" aria-hidden="true"><span>❦</span></div>
       <div className="opening-copy">
-        <p className="section-kicker">Dengan memohon rahmat Allah</p>
+        <p className="section-kicker">Dengan memohon rahmat dan rida Allah</p>
         <h2>{WEDDING.assalamualaikum}</h2>
         <p>{WEDDING.opening}</p>
       </div>
@@ -146,13 +137,7 @@ function InvitationCard({ guest }) {
           <h2 className="font-display text-4xl md:text-5xl mt-3 text-[var(--accent)]">Khusus untuk Anda</h2>
         </div>
 
-        <motion.article
-          className="paper-invitation mx-auto"
-          initial={{ opacity: 0, y: 70, rotateX: 8 }}
-          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <article className="paper-invitation card-enter mx-auto">
           <span className="card-corner card-corner-tl" aria-hidden="true" />
           <span className="card-corner card-corner-tr" aria-hidden="true" />
           <span className="card-corner card-corner-bl" aria-hidden="true" />
@@ -192,7 +177,7 @@ function InvitationCard({ guest }) {
             <p className="font-display text-2xl italic mt-1 text-[var(--accent)]">{guest || 'Tamu Undangan'}</p>
           </div>
           <p className="font-esthetic text-2xl mt-7 text-[var(--gold)]">Merupakan kebahagiaan bagi kami</p>
-        </motion.article>
+        </article>
         <div className="wax-seal" aria-hidden="true"><span>R</span><i>&amp;</i><span>F</span></div>
       </div>
     </section>
@@ -221,12 +206,10 @@ function MemorySlideshow() {
           <h2 className="font-display text-5xl md:text-6xl mt-3">Kenangan Kami</h2>
         </div>
         <div className="memory-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <AnimatePresence mode="wait">
-            <motion.figure key={index} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: .8 }}>
+            <figure key={index} className="slide-enter">
               <img src={memories[index]} alt={captions[index]} loading="lazy" decoding="async" />
               <figcaption><p>{captions[index]}</p></figcaption>
-            </motion.figure>
-          </AnimatePresence>
+            </figure>
           <button onClick={() => move(-1)} className="memory-arrow left-4" aria-label="Kenangan sebelumnya">‹</button>
           <button onClick={() => move(1)} className="memory-arrow right-4" aria-label="Kenangan berikutnya">›</button>
         </div>
@@ -246,14 +229,14 @@ function ThankYou({ guest }) {
       <div className="thank-you-overlay" />
       <div className="cover-grain" />
       <div className="cover-frame" />
-      <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }} className="thank-you-content">
+      <div className="thank-you-content content-enter">
         <p className="eyebrow text-[#e4c98f]">Dengan hati penuh syukur</p>
         <h1 className="font-display text-5xl md:text-7xl mt-5">Terima Kasih</h1>
         <p className="font-esthetic text-gradient text-5xl md:text-7xl mt-3">{WEDDING.shortName}</p>
         <div className="ornament mt-5 text-[#d9bb80]">✦</div>
         <p className="mt-6 max-w-lg mx-auto leading-7 text-white/75">Kepada {guest || 'Bapak/Ibu/Saudara/i'}, terima kasih telah menjadi bagian dari hari bahagia kami. Kehadiran dan doa Anda adalah hadiah terindah bagi perjalanan baru kami.</p>
         <p className="font-display italic text-2xl mt-8 text-[#ead7b0]">Semoga kebahagiaan selalu menyertai kita semua.</p>
-      </motion.div>
+      </div>
     </main>
   )
 }
@@ -263,22 +246,17 @@ function Couple() {
   return (
     <section id="mempelai" className="editorial-couple section-pad">
       <div className="section-inner">
-      <div className="editorial-heading"><div><p className="section-kicker">Kedua mempelai</p><h2>Dua hati,<br /><i>satu tujuan.</i></h2></div></div>
-      <div className="couple-editorial-grid">
-        <Reveal direction="left" delay={0.1}>
-          <div className="couple-editorial-card bride-card">
-            <img src={WEDDING.gallery[2]} alt={WEDDING.brideFull} loading="lazy" decoding="async" />
-            <div><small>Mempelai Wanita</small><h3>{WEDDING.brideFull}</h3><p>{WEDDING.brideDesc}</p></div>
-          </div>
-        </Reveal>
-        <div className="couple-ampersand">&amp;</div>
-        <Reveal direction="right" delay={0.2}>
-          <div className="couple-editorial-card groom-card">
-            <img src={WEDDING.gallery[0]} alt={WEDDING.groomFull} loading="lazy" decoding="async" />
-            <div><small>Mempelai Pria</small><h3>{WEDDING.groomFull}</h3><p>{WEDDING.groomDesc}</p></div>
-          </div>
-        </Reveal>
+      <div className="couple-title-block">
+        <p className="section-kicker">Kedua Mempelai</p>
+        <h2>Dua hati, <i>satu tujuan.</i></h2>
+        <div className="couple-title-ornament"><span>R</span><i>&amp;</i><span>F</span></div>
+        <p className="couple-title-note">Dipertemukan dalam cinta, disatukan dalam ikatan suci.</p>
       </div>
+      <Reveal delay={0.1} className="couple-full-image-wrap">
+        <figure className="couple-full-image">
+          <img src={WEDDING.gallery[0]} alt="Rahayu dan Farhan" loading="lazy" decoding="async" />
+        </figure>
+      </Reveal>
       </div>
     </section>
   )
@@ -300,7 +278,7 @@ function Story() {
   const [show, setShow] = useState(false)
   return (
     <section className="editorial-story section-pad">
-      <div className="story-photo"><img src={WEDDING.gallery[1]} alt="Kisah Ayu dan Farhan" loading="lazy" /></div>
+      <div className="story-photo"><img src={WEDDING.gallery[1]} alt="Kisah Rahayu dan Farhan" loading="lazy" /></div>
       <div className="story-copy">
         <p className="section-kicker">Kisah kami</p>
         <h2>{WEDDING.storyTitle}</h2>
@@ -367,13 +345,23 @@ function Events() {
               <p className="mt-3 text-xl">{ev.time}</p>
               <p className="text-sm opacity-70">{ev.title}</p>
               <p className="mt-2 text-[var(--gold)] text-sm">{ev.place}</p>
-              <div className="mt-5 flex justify-center gap-3">
-                <a href={ev.map} target="_blank" rel="noreferrer" className="px-5 py-2 rounded-full text-xs border-2" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>Lihat Google Maps</a>
-                <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer" className="px-5 py-2 rounded-full text-xs" style={{ background: 'var(--accent)', color: '#fff' }}>Save The Date</a>
-              </div>
             </div>
           </Reveal>
         ))}
+      </div>
+      <div className="schedule-wrap">
+        <div className="schedule-heading">
+          <p className="section-kicker">Susunan Acara</p>
+          <p>Rangkaian momen di hari bahagia kami</p>
+        </div>
+        <div className="schedule-timeline">
+          {WEDDING.schedule.map((item, i) => (
+            <Reveal key={item.time} delay={i * .08} className="schedule-item">
+              <div className="schedule-dot"><span>✦</span></div>
+              <div className="schedule-content"><small>Waktu</small><time>{item.time}</time><span /><h3>{item.title}</h3></div>
+            </Reveal>
+          ))}
+        </div>
       </div>
       </div>
     </section>
@@ -402,14 +390,13 @@ function Gallery() {
   return (
     <section id="galeri" className="section-pad theme-mist">
       <div className="section-inner">
-      <p className="section-kicker text-center">Captured moments</p>
+      <p className="section-kicker text-center">Momen yang terabadikan</p>
       <h2 className="section-title mt-4 text-center">Galeri Kisah Kami</h2>
       <div className="gallery-masonry mt-10">
         {WEDDING.gallery.map((src, i) => (
-          <motion.button key={`${src}-${i}`} className={`masonry-item masonry-${i % 6}`} onClick={() => setBig(src)}
-            initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .65, delay: (i % 3) * .08 }}>
+          <button key={`${src}-${i}`} className={`masonry-item masonry-${i % 6}`} onClick={() => setBig(src)}>
             <img src={src} alt={`Momen pernikahan ${i + 1}`} className="gallery-image" loading="lazy" />
-          </motion.button>
+          </button>
         ))}
       </div>
       </div>
@@ -472,16 +459,21 @@ function WishSection({ guest, token }) {
   const [wishMsg, setWishMsg] = useState(null) // {ok,text}
 
   useEffect(() => {
-    if (!supabase) return
-    supabase.from('ucapan').select('*').order('created_at', { ascending: false }).limit(50)
-      .then(({ data, error }) => { if (!error && data) setWishes(data) })
-
-    const channel = supabase.channel('ucapan-live')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ucapan' }, ({ new: wish }) => {
-        setWishes((current) => current.some((item) => item.id === wish.id) ? current : [wish, ...current].slice(0, 50))
-      })
-      .subscribe()
-    return () => { supabase.removeChannel(channel) }
+    let supabase
+    let channel
+    let cancelled = false
+    getSupabase().then((client) => {
+      if (!client || cancelled) return
+      supabase = client
+      supabase.from('ucapan').select('*').order('created_at', { ascending: false }).limit(50)
+        .then(({ data, error }) => { if (!cancelled && !error && data) setWishes(data) })
+      channel = supabase.channel('ucapan-live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ucapan' }, ({ new: wish }) => {
+          setWishes((current) => current.some((item) => item.id === wish.id) ? current : [wish, ...current].slice(0, 50))
+        })
+        .subscribe()
+    })
+    return () => { cancelled = true; if (supabase && channel) supabase.removeChannel(channel) }
   }, [])
 
   const send = async (e) => {
@@ -491,6 +483,7 @@ function WishSection({ guest, token }) {
     setWishMsg(null)
     if (!nm || !msg) return
 
+    const supabase = await getSupabase()
     if (supabase) {
       setSending(true)
       try {
@@ -557,20 +550,20 @@ function WishSection({ guest, token }) {
             <button disabled={sending} className="guestbook-submit disabled:opacity-60">
               <span>{sending ? 'Mengirim…' : 'Kirim Ucapan'}</span><i aria-hidden="true">→</i>
             </button>
-            {wishMsg && <motion.p initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className={`wish-alert ${wishMsg.ok ? 'success' : 'error'}`}>{wishMsg.text}</motion.p>}
+            {wishMsg && <p className={`wish-alert alert-enter ${wishMsg.ok ? 'success' : 'error'}`}>{wishMsg.text}</p>}
           </form>
 
           <div className="guestbook-wishes">
             <div className="wishes-heading"><div><p className="font-display text-2xl text-[var(--accent)]">Doa dari Tamu</p><p className="text-xs opacity-45 mt-1">Diperbarui secara langsung</p></div><span className="live-badge"><i /> Live</span></div>
             <div className="wishes-scroll">
               {wishes.map((w, i) => (
-                <motion.div key={w.id || i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="wish-card p-5 text-left flex gap-3">
+                <div key={w.id || i} className="wish-card wish-enter p-5 text-left flex gap-3">
                   <span className="wish-avatar">{w.nama?.trim()?.[0]?.toUpperCase() || '?'}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-3"><p className="font-semibold text-[var(--accent)]">{w.nama}</p>{w.created_at && <time className="text-[10px] opacity-40">{new Date(w.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</time>}</div>
                     <p className="mt-2 text-sm leading-6 opacity-75 break-words">“{w.pesan}”</p>
                   </div>
-                </motion.div>
+                </div>
               ))}
               {wishes.length === 0 && <div className="empty-wishes"><span>♡</span><p>Belum ada ucapan.<br />Jadilah yang pertama memberikan doa.</p></div>}
             </div>
@@ -585,11 +578,11 @@ function WishSection({ guest, token }) {
 function Closing() {
   return (
     <section className="editorial-closing text-white">
-      <img src={WEDDING.heroPhoto} alt="Ayu dan Farhan" loading="lazy" />
+      <img src={WEDDING.heroPhoto} alt="Rahayu dan Farhan" loading="lazy" />
       <div className="closing-overlay" />
       <div className="closing-content">
       <p className="section-kicker text-[#dfc28b]">Dengan cinta dan syukur</p>
-      <h2>Ayu <i>&amp;</i> Farhan</h2>
+      <h2>Rahayu <i>&amp;</i> Farhan</h2>
       <p className="closing-thanks">{WEDDING.thankText}</p>
       <p className="font-display text-2xl md:text-3xl mt-7 italic leading-snug text-white">{WEDDING.closingAku}</p>
       <p className="font-arabic text-3xl mt-5 text-[#e5cd9f]">{WEDDING.hamdalah}</p>

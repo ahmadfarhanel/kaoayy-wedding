@@ -1,7 +1,7 @@
 // ===== Wedding data: EDIT HERE =====
-import imgA from '../assets/galeri1.jpeg'
-import imgB from '../assets/galeri2.jpeg'
-import imgC from '../assets/galeri3.jpeg'
+import imgA from '../assets/galeri1-optimized.jpg'
+import imgB from '../assets/galeri2-optimized.jpg'
+import imgC from '../assets/galeri3-optimized.jpg'
 
 export const WEDDING = {
   groom: 'Ahmad Farhan El Ramdhani',
@@ -64,6 +64,12 @@ export const WEDDING = {
   events: [
     { label: 'Akad Nikah', time: '08.00 - selesai', title: 'Sabtu, 30 Januari 2027', place: 'Leuwi Asri Resto', map: 'https://maps.google.com/?q=Leuwi+Asri+Resto+Jalan+Raya+Bayongbong+KM+10+Batudatar+Garut', save: true, rsvp: true },
   ],
+  schedule: [
+    { time: '07.00', title: 'Penyambutan Tamu Calon Pengantin Pria' },
+    { time: '08.00', title: 'Prosesi Akad Nikah' },
+    { time: '10.00', title: 'Kirab Pengantin' },
+    { time: '11.00', title: 'Sesi Foto Bersama' },
+  ],
 }
 
 export const THEMES = {
@@ -72,5 +78,5 @@ export const THEMES = {
   navy:  { bg: '#F4F6FA', accent: '#3D5A80', accentSoft: '#B9C6DB', gold: '#B78B4A', ink: '#2C3E50' },
   sage:  { bg: '#F6FAF5', accent: '#7D9D7A', accentSoft: '#CDE0CB', gold: '#B78B4A', ink: '#3F5238' },
   blue:  { bg: '#F5F8FF', accent: '#3E63DD', accentSoft: '#D6E4FF', gold: '#2F8F9B', ink: '#24305E' },
-  burgundy: { bg: '#FFF8F8', accent: '#7A2941', accentSoft: '#F2CFD8', gold: '#B88776', ink: '#432D35', surface: '#FFFCFC', surfaceAlt: '#F8E8EC', deep: '#50172A', rose: '#D997A8' },
+  burgundy: { bg: '#FFF9FA', accent: '#671A31', accentSoft: '#EED8DE', gold: '#AD7D78', ink: '#422832', surface: '#FFFCFC', surfaceAlt: '#F8E9ED', deep: '#4A1024', rose: '#D49AAA' },
 }
