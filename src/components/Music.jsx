@@ -1,36 +1,72 @@
 import { useEffect, useRef, useState } from 'react'
 import { WEDDING } from '../lib/config.js'
 
+function youtubeId(url = '') {
+  return url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^?&/]+)/)?.[1] || null
+}
+
 export default function Music() {
-  const [playing, setPlaying] = useState(false)
-  const ref = useRef(null)
+  const [playing, setPlaying] = useState(true)
+  const audioRef = useRef(null)
+  const frameRef = useRef(null)
+  const videoId = youtubeId(WEDDING.musicUrl)
+
+  const youtubeCommand = (func) => {
+    frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*')
+  }
 
   useEffect(() => {
-    if (WEDDING.musicUrl) {
-      ref.current = new Audio(WEDDING.musicUrl)
-      ref.current.loop = true
-      ref.current.volume = 0.6
-      // Autoplay saat cover terbuka (komponen ini baru di-mount setelah open).
-      ref.current.play().then(() => setPlaying(true)).catch(() => {})
-    }
-    return () => { if (ref.current) ref.current.pause() }
-  }, [])
+    if (!WEDDING.musicUrl || videoId) return
+    audioRef.current = new Audio(WEDDING.musicUrl)
+    audioRef.current.loop = true
+    audioRef.current.volume = 0.55
+    audioRef.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+    return () => audioRef.current?.pause()
+  }, [videoId])
 
   if (!WEDDING.musicUrl) return null
 
   const toggle = () => {
-    if (ref.current.paused) { ref.current.play(); setPlaying(true) }
-    else { ref.current.pause(); setPlaying(false) }
+    if (videoId) {
+      youtubeCommand(playing ? 'pauseVideo' : 'playVideo')
+      setPlaying((value) => !value)
+      return
+    }
+    if (audioRef.current?.paused) {
+      audioRef.current.play()
+      setPlaying(true)
+    } else {
+      audioRef.current?.pause()
+      setPlaying(false)
+    }
   }
 
   return (
-    <button
-      onClick={toggle}
-      aria-label="Musik"
-      className={`fixed bottom-6 right-6 z-40 w-13 h-13 rounded-full bg-[var(--accent)] text-white text-xl shadow-lg transition-opacity ${playing ? '' : 'opacity-70'}`}
-      style={{ width: 52, height: 52 }}
-    >
-      {playing ? '♫' : '♪'}
-    </button>
+    <>
+      {videoId && (
+        <iframe
+          ref={frameRef}
+          title="A Thousand Years — Christina Perri"
+          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
+          allow="autoplay; encrypted-media"
+          className="fixed w-px h-px -left-10 bottom-0 opacity-0 pointer-events-none"
+          onLoad={() => youtubeCommand('playVideo')}
+        />
+      )}
+      <div className="music-control fixed bottom-24 right-5 z-40 flex items-center gap-2">
+        <span className="music-label hidden sm:block">
+          <small>Now playing</small>
+          <strong>{WEDDING.musicTitle || 'A Thousand Years'}</strong>
+        </span>
+        <button
+          onClick={toggle}
+          aria-label={playing ? 'Jeda musik' : 'Putar musik'}
+          aria-pressed={playing}
+          className={`w-[52px] h-[52px] rounded-full bg-[var(--accent)] text-white text-xl shadow-lg transition-opacity border border-white/20 ${playing ? 'music-playing' : 'opacity-70'}`}
+        >
+          {playing ? '♫' : '♪'}
+        </button>
+      </div>
+    </>
   )
 }

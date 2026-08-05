@@ -1,6 +1,6 @@
 # 💍 Undangan Pernikahan — React + Vite + Tailwind + Framer Motion + Supabase
 
-Website undangan pernikahan **Ahmad Farhan El Ramdhani & Rahayu Siti Karmila**.
+Website undangan pernikahan **Rahayu Siti Karmila & Ahmad Farhan El Ramdhani**.
 Undangan pribadi per tamu + panel admin untuk import daftar tamu (CSV) dan export status RSVP.
 
 ## Stack

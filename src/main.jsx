@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
 import Home from './pages/Home.jsx'
-import Admin from './pages/Admin.jsx'
+import LazyAdmin from './components/LazyAdmin.jsx'
 import { WEDDING, THEMES } from './lib/config.js'
 
 const t = THEMES[WEDDING.theme] || THEMES.pink
@@ -12,6 +12,9 @@ document.documentElement.style.setProperty('--accent-soft', t.accentSoft)
 document.documentElement.style.setProperty('--gold', t.gold)
 document.documentElement.style.setProperty('--ink', t.ink)
 document.documentElement.style.setProperty('--bg', t.bg)
+document.documentElement.style.setProperty('--surface', t.surface || '#fff')
+document.documentElement.style.setProperty('--surface-alt', t.surfaceAlt || t.accentSoft)
+document.documentElement.style.setProperty('--deep', t.deep || t.accent)
 document.title = `Undangan Pernikahan ${WEDDING.shortName}`
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -19,7 +22,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin" element={<LazyAdmin />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>

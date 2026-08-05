@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-export default function Petals({ count = 26 }) {
+export default function Petals({ count = 16 }) {
   const petals = useMemo(() =>
     Array.from({ length: count }).map((_, i) => ({
       id: i,
