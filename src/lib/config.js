@@ -13,7 +13,7 @@ export const WEDDING = {
   location: 'Leuwi Asri Resto',
   address: 'Jalan Raya Bayongbong KM 10 Kp Batudatar, Karyajaya, Bayongbong, Garut, Jawa Barat 44162',
   mapsUrl: 'https://maps.google.com/?q=Leuwi+Asri+Resto+Jalan+Raya+Bayongbong+KM+10+Batudatar+Garut',
-  theme: 'royal', // pink | gold | navy | sage | blue | burgundy | royal
+  theme: 'burgundy', // pink | gold | navy | sage | blue | burgundy
   musicUrl: 'https://www.youtube.com/watch?v=rtOvBOTyX00',
   musicTitle: 'A Thousand Years · Christina Perri',
   coverQuote: 'Assalamu\u0027alaikum Wr. Wb',
@@ -63,7 +63,6 @@ export const WEDDING = {
   // Event schedule (card grid). map/save: optional action buttons.
   events: [
     { label: 'Akad Nikah', time: '08.00 - selesai', title: 'Sabtu, 30 Januari 2027', place: 'Leuwi Asri Resto', map: 'https://maps.google.com/?q=Leuwi+Asri+Resto+Jalan+Raya+Bayongbong+KM+10+Batudatar+Garut', save: true, rsvp: true },
-    { label: 'Resepsi', time: '10.00 - selesai', title: 'Sabtu, 30 Januari 2027', place: 'Leuwi Asri Resto', map: 'https://maps.google.com/?q=Leuwi+Asri+Resto+Jalan+Raya+Bayongbong+KM+10+Batudatar+Garut', save: true },
   ],
 }
 
@@ -73,6 +72,5 @@ export const THEMES = {
   navy:  { bg: '#F4F6FA', accent: '#3D5A80', accentSoft: '#B9C6DB', gold: '#B78B4A', ink: '#2C3E50' },
   sage:  { bg: '#F6FAF5', accent: '#7D9D7A', accentSoft: '#CDE0CB', gold: '#B78B4A', ink: '#3F5238' },
   blue:  { bg: '#F5F8FF', accent: '#3E63DD', accentSoft: '#D6E4FF', gold: '#2F8F9B', ink: '#24305E' },
-  burgundy: { bg: '#FFFFFF', accent: '#722F37', accentSoft: '#E9D5D8', gold: '#A98A3B', ink: '#3F2628' },
-  royal: { bg: '#FAF6EF', accent: '#5D2432', accentSoft: '#E9DCD4', gold: '#B28A4A', ink: '#30272A', surface: '#FFFCF6', surfaceAlt: '#F1E8DF', deep: '#261117' },
+  burgundy: { bg: '#FFF8F8', accent: '#7A2941', accentSoft: '#F2CFD8', gold: '#B88776', ink: '#432D35', surface: '#FFFCFC', surfaceAlt: '#F8E8EC', deep: '#50172A', rose: '#D997A8' },
 }

@@ -15,6 +15,7 @@ document.documentElement.style.setProperty('--bg', t.bg)
 document.documentElement.style.setProperty('--surface', t.surface || '#fff')
 document.documentElement.style.setProperty('--surface-alt', t.surfaceAlt || t.accentSoft)
 document.documentElement.style.setProperty('--deep', t.deep || t.accent)
+document.documentElement.style.setProperty('--rose', t.rose || t.accentSoft)
 document.title = `Undangan Pernikahan ${WEDDING.shortName}`
 
 ReactDOM.createRoot(document.getElementById('root')).render(

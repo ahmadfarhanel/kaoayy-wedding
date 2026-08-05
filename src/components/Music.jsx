@@ -6,7 +6,7 @@ function youtubeId(url = '') {
 }
 
 export default function Music() {
-  const [playing, setPlaying] = useState(true)
+  const [playing, setPlaying] = useState(false)
   const audioRef = useRef(null)
   const frameRef = useRef(null)
   const videoId = youtubeId(WEDDING.musicUrl)
@@ -22,6 +22,16 @@ export default function Music() {
     audioRef.current.volume = 0.55
     audioRef.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
     return () => audioRef.current?.pause()
+  }, [videoId])
+
+  useEffect(() => {
+    const startMusic = () => {
+      if (videoId) frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*')
+      else audioRef.current?.play().catch(() => setPlaying(false))
+      setPlaying(true)
+    }
+    window.addEventListener('wedding:play-music', startMusic)
+    return () => window.removeEventListener('wedding:play-music', startMusic)
   }, [videoId])
 
   if (!WEDDING.musicUrl) return null
@@ -47,15 +57,14 @@ export default function Music() {
         <iframe
           ref={frameRef}
           title="A Thousand Years — Christina Perri"
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
+          src={`https://www.youtube.com/embed/${videoId}?autoplay=0&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
           allow="autoplay; encrypted-media"
           className="fixed w-px h-px -left-10 bottom-0 opacity-0 pointer-events-none"
-          onLoad={() => youtubeCommand('playVideo')}
         />
       )}
       <div className="music-control fixed bottom-24 right-5 z-40 flex items-center gap-2">
         <span className="music-label hidden sm:block">
-          <small>Now playing</small>
+          <small>Sedang diputar</small>
           <strong>{WEDDING.musicTitle || 'A Thousand Years'}</strong>
         </span>
         <button
