@@ -26,7 +26,7 @@ export const WEDDING = {
   ayah: { text: 'Dan segala sesuatu Kami ciptakan berpasang-pasangan agar kamu mengingat (kebesaran Allah).', ref: 'QS. Adh-Dhariyat: 49' },
   groomFull: 'Ahmad Farhan El Ramdhani S.Kom',
   brideFull: 'Rahayu Siti Karmila S.M',
-  groomDesc: 'Putra pertama dari Bapak Mustopa Romdon (alm) dan Ibu Luli Patlia (alm)',
+  groomDesc: 'Putra terakhir dari Alm. Bapak Mustopa Romdon dan Almh. Ibu Luli Patlia',
   brideDesc: 'Putri pertama dari Bapak Ahmad Sobar dan Ibu Aras Karwiani',
   storyTitle: 'Kisah Cinta Kami',
   story: [

@@ -7,7 +7,7 @@ import { WEDDING } from '../lib/config.js'
 import useGuest from '../lib/useGuest.js'
 import { getSupabase } from '../lib/lazySupabase.js'
 import timelineDrapery from '../assets/wedding-timeline-drapery-alpha-v2.webp'
-import closedInvitationCover from '../assets/invitation-closed-cover-original-v2.webp'
+import closedInvitationCover from '../assets/invitation-closed-cover-balanced-v4.png'
 import openedInvitationCover from '../assets/invitation-composition-original-v2.webp'
 
 const LazyQRCode = lazy(() => import('qrcode.react').then(({ QRCodeSVG }) => ({ default: QRCodeSVG })))
@@ -85,7 +85,7 @@ function Hero({ guest }) {
         <img src={openedInvitationCover} alt="Amplop terbuka pernikahan Rahayu dan Farhan" fetchPriority="high" />
         <div className="composition-card-copy">
           <small>An Intimate Wedding</small>
-          <h1>Rahayu</h1><i>&amp;</i><h1>Farhan</h1>
+          <h1>Ayu</h1><i>&amp;</i><h1>Farhan</h1>
         </div>
         <div className="composition-date-medallion">
           <strong>{String(weddingDate.getDate()).padStart(2, '0')}</strong>
@@ -373,20 +373,47 @@ function MapsSection() {
   )
 }
 
-/* ================= GALERI (2 CAROUSEL, seperti demo) ================= */
+/* ================= GALERI SLIDER ================= */
 function Gallery() {
   const [big, setBig] = useState(null)
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const photos = WEDDING.gallery
+  const show = (index) => setActive((index + photos.length) % photos.length)
+
+  useEffect(() => {
+    if (paused || photos.length < 2) return undefined
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % photos.length), 4500)
+    return () => window.clearInterval(timer)
+  }, [paused, photos.length])
+
   return (
     <section id="galeri" className="section-pad theme-mist">
       <div className="section-inner">
       <p className="section-kicker text-center">Momen yang terabadikan</p>
       <h2 className="section-title mt-4 text-center">Galeri Kisah Kami</h2>
-      <div className="gallery-masonry mt-10">
-        {WEDDING.gallery.map((src, i) => (
-          <button key={`${src}-${i}`} className={`masonry-item masonry-${i % 6}`} onClick={() => setBig(src)}>
-            <img src={src} alt={`Momen pernikahan ${i + 1}`} className="gallery-image" loading="lazy" />
-          </button>
-        ))}
+      <div className="gallery-slider mt-10" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="gallery-slider-frame">
+          {photos.map((src, i) => (
+            <button key={`${src}-${i}`} className={`gallery-slide ${i === active ? 'is-active' : ''}`} onClick={() => setBig(src)} aria-label={`Perbesar momen ${i + 1}`} tabIndex={i === active ? 0 : -1}>
+              <img src={src} alt={`Momen pernikahan ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} />
+            </button>
+          ))}
+          <div className="gallery-slider-shade" aria-hidden="true" />
+          <div className="gallery-slider-caption"><span>Momen</span><strong>{String(active + 1).padStart(2, '0')}</strong><i>/ {String(photos.length).padStart(2, '0')}</i></div>
+          <button type="button" className="gallery-slider-arrow is-prev" onClick={() => show(active - 1)} aria-label="Foto sebelumnya">&#8249;</button>
+          <button type="button" className="gallery-slider-arrow is-next" onClick={() => show(active + 1)} aria-label="Foto berikutnya">&#8250;</button>
+        </div>
+        <div className="gallery-slider-dots" aria-label="Pilih foto">
+          {photos.map((_, i) => <button type="button" key={i} className={i === active ? 'is-active' : ''} onClick={() => show(i)} aria-label={`Lihat foto ${i + 1}`} />)}
+        </div>
+        <div className="gallery-thumbnails">
+          {photos.map((src, i) => (
+            <button type="button" key={`${src}-thumb-${i}`} className={i === active ? 'is-active' : ''} onClick={() => show(i)} aria-label={`Pilih momen ${i + 1}`}>
+              <img src={src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
       </div>
       <SectionIllustration variant="gallery" />
       </div>
