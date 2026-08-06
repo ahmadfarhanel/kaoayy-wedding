@@ -7,7 +7,7 @@ import { WEDDING } from '../lib/config.js'
 import useGuest from '../lib/useGuest.js'
 import { getSupabase } from '../lib/lazySupabase.js'
 import timelineDrapery from '../assets/wedding-timeline-drapery-alpha-v2.webp'
-import closedInvitationCover from '../assets/invitation-closed-cover-balanced-v4.png'
+import closedInvitationCover from '../assets/invitation-closed-cover-balanced-v4.webp'
 import openedInvitationCover from '../assets/invitation-composition-original-v2.webp'
 
 const LazyQRCode = lazy(() => import('qrcode.react').then(({ QRCodeSVG }) => ({ default: QRCodeSVG })))

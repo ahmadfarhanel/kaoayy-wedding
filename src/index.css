@@ -1258,6 +1258,10 @@ body::after {
 }
 
 @media (max-width: 767px) {
+  .closed-cover-actions { width: min(88%,360px); }
+  .closed-cover-guest small { width: min(300px,100%); white-space: normal; overflow-wrap: anywhere; }
+  .timeline-heading h2 span { margin-right: 2.4rem; font-size: clamp(3.2rem,14vw,4.2rem); }
+  .timeline-heading h2 strong { margin-left: 2.7rem; font-size: clamp(3.15rem,13.5vw,4.1rem); }
   .timeline-paper { margin-top: -5.2rem; padding-top: 1.4rem; }
   .timeline-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.15rem; }
   .timeline-entry { width: 100%; min-height: 96px; grid-template-columns: 62px minmax(0,1fr); gap: .8rem; align-items: center; padding: .45rem 0; }
