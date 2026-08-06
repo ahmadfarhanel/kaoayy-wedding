@@ -6,6 +6,9 @@ import Reveal from '../components/Reveal.jsx'
 import { WEDDING } from '../lib/config.js'
 import useGuest from '../lib/useGuest.js'
 import { getSupabase } from '../lib/lazySupabase.js'
+import timelineDrapery from '../assets/wedding-timeline-drapery-alpha-v2.webp'
+import closedInvitationCover from '../assets/invitation-closed-cover-3d.webp'
+import openedInvitationCover from '../assets/invitation-composition-3d.jpg'
 
 const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -21,6 +24,12 @@ export default function Home() {
     <div className="min-h-screen bg-transparent text-[var(--ink)] relative">
       <Music />
       {!open ? <Splash onOpen={() => setOpen(true)} guest={guest} /> : <div className="page-enter"><Invitation guest={guest} token={token} /></div>}
+      <BottomNav contentOpen={open} onNavigate={(hash) => {
+        if (open) return
+        window.dispatchEvent(new Event('wedding:play-music'))
+        setOpen(true)
+        window.setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }), 160)
+      }} />
     </div>
   )
 }
@@ -32,39 +41,20 @@ function Splash({ onOpen, guest }) {
     if (opening) return
     window.dispatchEvent(new Event('wedding:play-music'))
     setOpening(true)
-    window.setTimeout(onOpen, 2200)
+    window.setTimeout(onOpen, 850)
   }
   return (
-    <div className="cover-shell invitation-cover min-h-[100svh] flex flex-col items-center justify-center text-center px-6 relative overflow-hidden">
-      <div className="cover-grain" /><div className="cover-frame" />
-      <div className="embossed-bloom embossed-top-left" aria-hidden="true"><i /><i /><i /></div>
-      <div className="embossed-bloom embossed-top-right" aria-hidden="true"><i /><i /><i /></div>
-      <div className="embossed-bloom embossed-bottom-left" aria-hidden="true"><i /><i /><i /><i /></div>
-      <div className="embossed-bloom embossed-bottom-right" aria-hidden="true"><i /><i /><i /><i /></div>
-      <div className="cover-content z-10 max-w-xl w-full">
-        <div className="cover-monogram" aria-hidden="true"><span>R</span><i>&amp;</i><span>F</span></div>
-        <p className="cover-youre">You&#39;re</p>
-        <h1 className="cover-invited">Invited</h1>
-        <button onClick={openEnvelope} className={`envelope-wrap mt-8 ${opening ? 'is-open' : ''}`} aria-label="Buka amplop undangan">
-          <span className="envelope-card">
-            <span className="envelope-card-ornament">✦</span>
-            <span className="envelope-card-label">Undangan Pernikahan</span>
-            <span className="envelope-card-names">Rahayu <i>&amp;</i> Farhan</span>
-            <span className="envelope-card-line" />
-            <span className="envelope-card-guest">Kepada Yth.<strong>{guest || 'Tamu Undangan'}</strong></span>
-            <span className="envelope-card-date">{fmtDate(WEDDING.date)}</span>
-          </span>
-          <span className="envelope-back" />
-          <span className="envelope-flap" />
-          <span className="envelope-front" />
-          <span className="envelope-seal">R <i>&amp;</i> F</span>
-        </button>
-        <div className="cover-recipient">
-          <span>Dear,</span><strong>{guest || 'Tamu Undangan'}</strong>
+    <div className={`closed-cover min-h-[100svh] ${opening ? 'is-opening' : ''}`}>
+      <div className="closed-cover-stage" onClick={openEnvelope}>
+        <img src={closedInvitationCover} alt="Amplop undangan pernikahan Rahayu dan Farhan" fetchPriority="high" />
+        <div className="closed-cover-monogram" aria-hidden="true"><span>R</span><i>&amp;</i><span>F</span></div>
+        <div className="closed-cover-title"><span>You&#39;re</span><strong>Invited</strong></div>
+        <div className="closed-cover-guest">
+          <span>Dear,</span>
+          <strong>{guest || 'Tamu Undangan'}</strong>
+          <small>Mohon maaf apabila terdapat kesalahan penulisan nama atau gelar</small>
         </div>
-        <button onClick={openEnvelope} disabled={opening} className="cover-open-button disabled:opacity-0">
-          Buka Undangan
-        </button>
+        <button type="button" onClick={(event) => { event.stopPropagation(); openEnvelope() }} disabled={opening} className="closed-cover-button">Buka Undangan</button>
       </div>
     </div>
   )
@@ -77,109 +67,36 @@ function Invitation({ guest, token }) {
       <Petals />
       <main className="invitation-main">
         {[
-          <Hero key="h" guest={guest} />, <Opening key="o" />, <InvitationCard key="ic" guest={guest} />, <Couple key="c" />, <Ayah key="a" />,
+          <Hero key="h" guest={guest} />, <Couple key="c" />, <Ayah key="a" />,
           <Story key="s" />, <MemorySlideshow key="ms" />, <CountdownSection key="t" />, <Events key="e" />,
           <Gallery key="g" />, <MapsSection key="m" />, <Gift key="gf" />, <WishSection key="w" guest={guest} token={token} />, <Closing key="cl" />,
         ].map((el, i) => <Reveal key={i} delay={i * 0.05}>{el}</Reveal>)}
       </main>
       <Footer />
-      <BottomNav />
     </>
   )
 }
 
 /* ================= HERO ================= */
 function Hero({ guest }) {
+  const weddingDate = new Date(WEDDING.date)
   return (
-    <section id="beranda" className="editorial-hero">
-      <div className="editorial-hero-copy">
-        <p className="section-kicker">Perayaan cinta kami</p>
-        <h1><span>Rahayu</span><i>&amp;</i><span>Farhan</span></h1>
-        <div className="editorial-date"><strong>30</strong><span>Januari<br />2027</span></div>
-        <p className="hero-invite">Dengan penuh sukacita mengundang</p>
-        <p className="hero-guest">{guest || 'Tamu Undangan'}</p>
-        <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer" className="editorial-link">Simpan tanggal <span>→</span></a>
-      </div>
-      <div className="editorial-hero-visual">
-        <img src={WEDDING.heroPhoto} alt="Rahayu dan Farhan" fetchPriority="high" />
-        <div className="hero-vertical-text">Dua jiwa · satu cerita · selamanya</div>
-      </div>
-    </section>
-  )
-}
-
-/* ================= OPENING ================= */
-function Opening() {
-  return (
-    <section className="editorial-opening opening-simple">
-      <div className="opening-floral-mark" aria-hidden="true"><span>❦</span></div>
-      <div className="opening-copy">
-        <p className="section-kicker">Dengan memohon rahmat dan rida Allah</p>
-        <h2>{WEDDING.assalamualaikum}</h2>
-        <p>{WEDDING.opening}</p>
-      </div>
-    </section>
-  )
-}
-
-/* ================= KARTU UNDANGAN ================= */
-function InvitationCard({ guest }) {
-  const date = new Date(WEDDING.date)
-  const day = String(date.getDate()).padStart(2, '0')
-  const month = date.toLocaleDateString('id-ID', { month: 'long' })
-  const year = date.getFullYear()
-
-  return (
-    <section className="invitation-card-section section-pad" aria-label="Kartu undangan">
-      <div className="section-inner">
-        <div className="text-center mb-10">
-          <p className="section-kicker">Sepucuk undangan istimewa</p>
-          <h2 className="font-display text-4xl md:text-5xl mt-3 text-[var(--accent)]">Khusus untuk Anda</h2>
+    <section id="beranda" className="opened-invitation-hero">
+      <div className="opened-invitation-stage">
+        <img src={openedInvitationCover} alt="Amplop terbuka pernikahan Rahayu dan Farhan" fetchPriority="high" />
+        <div className="composition-card-copy">
+          <small>The Wedding of</small>
+          <h1>Rahayu</h1><i>&amp;</i><h1>Farhan</h1>
         </div>
-
-        <article className="paper-invitation card-enter mx-auto">
-          <span className="card-corner card-corner-tl" aria-hidden="true" />
-          <span className="card-corner card-corner-tr" aria-hidden="true" />
-          <span className="card-corner card-corner-bl" aria-hidden="true" />
-          <span className="card-corner card-corner-br" aria-hidden="true" />
-
-          <div className="invitation-cameo">
-            <img src={WEDDING.heroPhoto} alt="Rahayu dan Farhan" loading="lazy" decoding="async" />
-            <span className="cameo-ring" aria-hidden="true" />
-          </div>
-          <div className="card-monogram" aria-hidden="true">
-            <span>R</span><i>&amp;</i><span>F</span>
-          </div>
-          <p className="eyebrow mt-7 text-[var(--gold)]">Undangan Pernikahan</p>
-          <p className="font-display text-lg italic mt-7 text-[var(--ink)]/65">Dengan memohon rahmat dan rida Allah SWT</p>
-          <h3 className="font-esthetic text-5xl sm:text-6xl md:text-7xl mt-4 leading-tight text-[var(--accent)]">
-            {WEDDING.bride.split(' ')[0]} <span className="text-[var(--gold)]">&amp;</span> {WEDDING.groom.split(' ')[1]}
-          </h3>
-          <div className="card-divider"><span>✦</span></div>
-          <p className="max-w-lg mx-auto text-sm leading-7 text-[var(--ink)]/65">
-            Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada hari bahagia kami.
-          </p>
-
-          <div className="card-date mt-8" aria-label={`${day} ${month} ${year}`}>
-            <span>{date.toLocaleDateString('id-ID', { weekday: 'long' })}</span>
-            <strong>{day}</strong>
-            <span>{month}<br />{year}</span>
-          </div>
-
-          <div className="mt-8">
-            <p className="text-[10px] tracking-[.25em] uppercase text-[var(--gold)]">Tempat</p>
-            <p className="font-display text-2xl mt-2 text-[var(--accent)]">{WEDDING.location}</p>
-            <p className="max-w-md mx-auto mt-2 text-xs leading-5 text-[var(--ink)]/55">{WEDDING.address}</p>
-          </div>
-
-          <div className="guest-ribbon mt-9">
-            <p className="text-[9px] tracking-[.2em] uppercase opacity-55">Kepada yang terhormat</p>
-            <p className="font-display text-2xl italic mt-1 text-[var(--accent)]">{guest || 'Tamu Undangan'}</p>
-          </div>
-          <p className="font-esthetic text-2xl mt-7 text-[var(--gold)]">Merupakan kebahagiaan bagi kami</p>
-        </article>
-        <div className="wax-seal" aria-hidden="true"><span>R</span><i>&amp;</i><span>F</span></div>
+        <div className="composition-date-medallion">
+          <strong>{String(weddingDate.getDate()).padStart(2, '0')}</strong>
+          <span>{weddingDate.toLocaleDateString('id-ID', { month: 'long' })}</span>
+          <strong>{weddingDate.getFullYear()}</strong>
+        </div>
+        <div className="composition-monogram"><span>R</span><i>&amp;</i><span>F</span></div>
+        <div className="opened-hero-guest"><span>Dengan penuh sukacita mengundang</span><strong>{guest || 'Tamu Undangan'}</strong></div>
       </div>
+      <a href="#mempelai" className="opened-scroll-cue">Lihat undangan <span>↓</span></a>
     </section>
   )
 }
@@ -244,19 +161,38 @@ function ThankYou({ guest }) {
 /* ================= MEMPELAI ================= */
 function Couple() {
   return (
-    <section id="mempelai" className="editorial-couple section-pad">
+    <section id="mempelai" className="couple-plaque-section section-pad">
       <div className="section-inner">
-      <div className="couple-title-block">
-        <p className="section-kicker">Kedua Mempelai</p>
-        <h2>Dua hati, <i>satu tujuan.</i></h2>
-        <div className="couple-title-ornament"><span>R</span><i>&amp;</i><span>F</span></div>
-        <p className="couple-title-note">Dipertemukan dalam cinta, disatukan dalam ikatan suci.</p>
-      </div>
-      <Reveal delay={0.1} className="couple-full-image-wrap">
-        <figure className="couple-full-image">
-          <img src={WEDDING.gallery[0]} alt="Rahayu dan Farhan" loading="lazy" decoding="async" />
-        </figure>
-      </Reveal>
+        <header className="couple-plaque-heading">
+          <p className="section-kicker">Kedua Mempelai</p>
+          <h2><span>The Bride</span><i>&amp;</i><span>The Groom</span></h2>
+          <p>Dipertemukan dalam cinta, disatukan dalam ikatan suci.</p>
+        </header>
+
+        <article className="couple-ornate-plaque">
+          <span className="plaque-flourish plaque-flourish-left" aria-hidden="true">❦</span>
+          <span className="plaque-flourish plaque-flourish-right" aria-hidden="true">❦</span>
+          <div className="plaque-greeting">
+            <p>{WEDDING.coverQuote}</p>
+            <span>Dengan penuh rasa syukur, kami mengundang Anda untuk hadir dan memberikan doa restu.</span>
+          </div>
+          <div className="plaque-person">
+            <small>The Bride · Mempelai Wanita</small>
+            <h3>{WEDDING.brideFull}</h3>
+            <p>{WEDDING.brideDesc}</p>
+          </div>
+          <div className="plaque-ampersand">&amp;</div>
+          <div className="plaque-person">
+            <small>The Groom · Mempelai Pria</small>
+            <h3>{WEDDING.groomFull}</h3>
+            <p>{WEDDING.groomDesc}</p>
+          </div>
+          <div className="plaque-date">
+            <span>Sabtu</span><strong>30</strong><span>Januari 2027</span>
+          </div>
+        </article>
+
+        <p className="couple-plaque-note">Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
       </div>
     </section>
   )
@@ -268,7 +204,11 @@ function Ayah() {
     <section className="editorial-ayah">
       <span className="ayah-mark">“</span>
       <div><p className="section-kicker">Janji yang suci</p><blockquote>{WEDDING.ayah.text}</blockquote><cite>{WEDDING.ayah.ref}</cite></div>
-      <p className="ayah-arabic">﴿ وَمِنْ كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ ﴾</p>
+      <div className="ayah-arabic-wrap">
+        <span aria-hidden="true">❦</span>
+        <p className="ayah-arabic">﴿ وَمِنْ كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ ﴾</p>
+        <span aria-hidden="true">❦</span>
+      </div>
     </section>
   )
 }
@@ -277,8 +217,7 @@ function Ayah() {
 function Story() {
   const [show, setShow] = useState(false)
   return (
-    <section className="editorial-story section-pad">
-      <div className="story-photo"><img src={WEDDING.gallery[1]} alt="Kisah Rahayu dan Farhan" loading="lazy" /></div>
+    <section className="editorial-story story-text-only section-pad">
       <div className="story-copy">
         <p className="section-kicker">Kisah kami</p>
         <h2>{WEDDING.storyTitle}</h2>
@@ -302,6 +241,11 @@ function Story() {
 /* ================= COUNTDOWN ================= */
 function CountdownSection() {
   const [t, setT] = useState(diff())
+  const [eventYear, eventMonth, eventDay] = WEDDING.date.slice(0, 10).split('-').map(Number)
+  const firstWeekday = new Date(eventYear, eventMonth - 1, 1).getDay()
+  const daysInMonth = new Date(eventYear, eventMonth, 0).getDate()
+  const calendarDays = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)]
+  const monthName = new Date(eventYear, eventMonth - 1, 1).toLocaleDateString('id-ID', { month: 'long' })
   function diff() {
     const d = Math.max(0, new Date(WEDDING.date).getTime() - Date.now())
     return { hari: Math.floor(d / 86400000), jam: Math.floor(d / 3600000) % 24, menit: Math.floor(d / 60000) % 60, detik: Math.floor(d / 1000) % 60 }
@@ -309,23 +253,48 @@ function CountdownSection() {
   useEffect(() => { const id = setInterval(() => setT(diff()), 1000); return () => clearInterval(id) }, [])
   const cells = [['Hari', t.hari], ['Jam', t.jam], ['Menit', t.menit], ['Detik', t.detik]]
   return (
-    <section id="tanggal" className="editorial-countdown section-pad text-center relative overflow-hidden">
-      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: `url(${WEDDING.heroPhoto})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-      <div className="section-inner text-white">
-      <p className="eyebrow text-[#e6cd9b]">Menghitung hari</p>
-      <h2 className="font-display text-5xl md:text-7xl mt-4 text-white">Menuju Hari Bahagia</h2>
-      <p className="mt-4 text-sm opacity-90 max-w-xl mx-auto">{WEDDING.openingFirst}</p>
-      <div className="flex justify-center gap-4 mt-8 flex-wrap">
-        {cells.map(([label, v], di) => (
-          <Reveal key={label} delay={di * 0.1}>
-            <div className="count-cell py-5 px-3 text-center">
-              <div className="font-display text-4xl md:text-5xl leading-none text-white">{String(v).padStart(2, '0')}</div>
-              <div className="mt-2 text-[11px] tracking-[0.2em] uppercase opacity-80">{label}</div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-      <p className="mt-8 font-semibold text-white/90">{fmtDate(WEDDING.date)}</p>
+    <section id="tanggal" className="editorial-countdown stationery-date-section section-pad text-center relative overflow-hidden">
+      <span className="date-floral date-floral-top" aria-hidden="true" />
+      <span className="date-floral date-floral-bottom" aria-hidden="true" />
+      <div className="section-inner">
+        <header className="date-card-heading">
+          <h2><span>Counting</span><strong>Days</strong></h2>
+          <p>Menuju hari bahagia Rahayu &amp; Farhan</p>
+        </header>
+
+        <div className="countdown-ornate-frame">
+          <i className="ornate-corner ornate-tl" aria-hidden="true">❦</i>
+          <i className="ornate-corner ornate-tr" aria-hidden="true">❦</i>
+          <i className="ornate-corner ornate-bl" aria-hidden="true">❦</i>
+          <i className="ornate-corner ornate-br" aria-hidden="true">❦</i>
+          <div className="countdown-line" aria-label="Hitung mundur menuju hari pernikahan">
+            {cells.map(([label, value]) => (
+              <div className="countdown-unit" key={label}>
+                <strong>{String(value).padStart(2, '0')}</strong>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+          <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer" className="calendar-save-button">
+            <span aria-hidden="true">▣</span> Tambahkan ke Kalender
+          </a>
+        </div>
+
+        <div className="calendar-stationery" aria-label={`Kalender ${monthName} ${eventYear}`}>
+          <h3>{monthName}</h3>
+          <span className="calendar-year" aria-hidden="true">{eventYear}</span>
+          <div className="calendar-weekdays" aria-hidden="true">
+            {['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map((day) => <span key={day}>{day}</span>)}
+          </div>
+          <div className="calendar-days">
+            {calendarDays.map((day, index) => (
+              <span key={`${day || 'blank'}-${index}`} className={day === eventDay ? 'is-wedding-day' : day ? '' : 'is-empty'}>
+                {day || ''}
+              </span>
+            ))}
+          </div>
+          <p className="calendar-full-date">{fmtDate(WEDDING.date)}</p>
+        </div>
       </div>
     </section>
   )
@@ -334,38 +303,45 @@ function CountdownSection() {
 /* ================= ACARA ================= */
 function Events() {
   return (
-    <section className="editorial-events section-pad">
-      <div className="section-inner">
-      <div className="editorial-heading mb-12"><div><p className="section-kicker">Rangkaian acara</p><h2>Rangkaian<br /><i>hari bahagia.</i></h2></div></div>
-      <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-        {WEDDING.events.map((ev, i) => (
-          <Reveal key={i} direction={i % 2 === 0 ? 'left' : 'right'} delay={i * 0.1}>
-            <div className="event-card p-8 md:p-10 text-center">
-              <p className="text-xs tracking-[0.3em] uppercase font-semibold" style={{ color: 'var(--accent)' }}>{ev.label}</p>
-              <p className="mt-3 text-xl">{ev.time}</p>
-              <p className="text-sm opacity-70">{ev.title}</p>
-              <p className="mt-2 text-[var(--gold)] text-sm">{ev.place}</p>
-            </div>
-          </Reveal>
-        ))}
+    <section className="wedding-timeline-section section-pad">
+      <div className="timeline-heading">
+        <h2><span>Wedding</span><strong>Timeline</strong></h2>
+        <p>Sabtu, 30 Januari 2027</p>
       </div>
-      <div className="schedule-wrap">
-        <div className="schedule-heading">
-          <p className="section-kicker">Susunan Acara</p>
-          <p>Rangkaian momen di hari bahagia kami</p>
-        </div>
-        <div className="schedule-timeline">
-          {WEDDING.schedule.map((item, i) => (
-            <Reveal key={item.time} delay={i * .08} className="schedule-item">
-              <div className="schedule-dot"><span>✦</span></div>
-              <div className="schedule-content"><small>Waktu</small><time>{item.time}</time><span /><h3>{item.title}</h3></div>
+      <img className="timeline-drapery" src={timelineDrapery} alt="" aria-hidden="true" decoding="async" />
+      <div className="timeline-paper">
+        <div className="timeline-list">
+          {WEDDING.schedule.map((item, index) => (
+            <Reveal key={item.time} direction={index % 2 === 0 ? 'left' : 'right'} delay={index * .08} className="timeline-entry">
+              <div className="timeline-icon-wrap"><TimelineIcon index={index} /></div>
+              <div className="timeline-entry-copy">
+                <time>{item.time} WIB</time>
+                <h3>{item.title}</h3>
+              </div>
             </Reveal>
           ))}
         </div>
-      </div>
+        <div className="timeline-venue">
+          <svg viewBox="0 0 360 92" aria-hidden="true">
+            <path d="M8 75h344M22 75V58l24-13 24 13v17M34 75V61h24v14M82 75V42l32-22 32 22v33M96 75V48h36v27M104 48V36h20v12M160 75V55h40v20M166 55l14-13 14 13M216 75V47h52v28M222 47l20-18 20 18M232 75V57h20v18M280 75V60l25-15 25 15v15M289 75V62h32v13" />
+            <path d="M4 82c45-7 82 8 124 0s77 7 118 0 72 5 110 0" />
+          </svg>
+          <p>{WEDDING.location}</p>
+          <span>{WEDDING.address}</span>
+        </div>
       </div>
     </section>
   )
+}
+
+function TimelineIcon({ index }) {
+  const drawings = [
+    <><path key="a" d="M13 48V23h28v25M18 23l9-9 9 9M27 30v18M19 34h5M31 34h5" /><path key="b" d="M43 19c4-4 8 0 4 4-4 4-8-1-4-4ZM46 24v13M40 31h12M44 37l-5 11M48 37l5 11" /></>,
+    <><circle key="a" cx="23" cy="31" r="11" /><circle key="b" cx="39" cy="31" r="11" /><path key="c" d="m18 19 5-7 5 7M34 19l5-7 5 7M16 45c8 5 24 5 32 0" /></>,
+    <><circle key="a" cx="23" cy="18" r="6" /><circle key="b" cx="40" cy="18" r="6" /><path key="c" d="M14 49c1-15 3-23 9-23s8 8 9 23M31 49c1-15 3-23 9-23s8 8 10 23M24 32l7 6 8-6" /></>,
+    <><rect key="a" x="11" y="20" width="42" height="29" rx="4" /><circle key="b" cx="32" cy="35" r="9" /><path key="c" d="M19 20l4-7h18l4 7M16 27h5M32 31v8M28 35h8" /></>,
+  ]
+  return <svg viewBox="0 0 64 64" aria-hidden="true">{drawings[index % drawings.length]}</svg>
 }
 
 /* ================= MAPS ================= */
@@ -594,7 +570,7 @@ function Closing() {
 /* ================= FOOTER ================= */
 function Footer() {
   return (
-    <footer className="pb-24 pt-6 text-center text-xs opacity-60 border-t" style={{ borderColor: 'var(--accent-soft)' }}>
+    <footer className="pb-24 pt-6 text-center text-xs opacity-60">
       <p className="font-esthetic text-2xl" style={{ color: 'var(--accent)' }}>{WEDDING.shortName}</p>
       <p className="mt-1">Build with ❤ · {fmtDate(WEDDING.date)}</p>
     </footer>
@@ -617,7 +593,7 @@ function Icon({ name }) {
   )
 }
 
-function BottomNav() {
+function BottomNav({ contentOpen, onNavigate }) {
   const [active, setActive] = useState('#beranda')
   useEffect(() => {
     const sections = NAV_ITEMS.map(([hash]) => document.querySelector(hash)).filter(Boolean)
@@ -627,11 +603,18 @@ function BottomNav() {
     }, { rootMargin: '-30% 0px -55%', threshold: [0, .15, .5] })
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
-  }, [])
+  }, [contentOpen])
   return (
     <nav className="nav-glass fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full px-2 py-2">
       {NAV_ITEMS.map(([h, name], i) => (
         <a key={i} href={h} aria-current={active === h ? 'page' : undefined}
+          onClick={(event) => {
+            setActive(h)
+            if (!contentOpen) {
+              event.preventDefault()
+              onNavigate?.(h)
+            }
+          }}
           className={`nav-item px-3 py-2 rounded-full text-[var(--accent)] transition ${active === h ? 'is-active' : 'opacity-55'}`} aria-label={name}>
           <Icon name={name} />
         </a>
