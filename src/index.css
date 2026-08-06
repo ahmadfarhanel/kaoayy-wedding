@@ -1257,6 +1257,15 @@ body::after {
   .timeline-entry-copy { min-height: 92px; display: flex; flex-direction: column; justify-content: center; }
 }
 
+@media (max-width: 767px) {
+  .timeline-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.15rem; }
+  .timeline-entry { width: 100%; min-height: 96px; grid-template-columns: 62px minmax(0,1fr); gap: .8rem; align-items: center; padding: .45rem 0; }
+  .timeline-icon-wrap { position: relative; width: 58px; height: 58px; flex: 0 0 58px; align-self: center; }
+  .timeline-icon-wrap::after { display: none; }
+  .timeline-icon-wrap svg { width: 41px; height: 41px; }
+  .timeline-entry-copy { min-height: 82px; padding: .7rem .4rem; }
+}
+
 /* ===== TWO-STAGE ENVELOPE OPENING ===== */
 .closed-cover {
   position: relative;
