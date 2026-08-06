@@ -7,7 +7,6 @@ function youtubeId(url = '') {
 
 export default function Music() {
   const [playing, setPlaying] = useState(false)
-  const [youtubeActive, setYoutubeActive] = useState(false)
   const audioRef = useRef(null)
   const frameRef = useRef(null)
   const videoId = youtubeId(WEDDING.musicUrl)
@@ -27,7 +26,7 @@ export default function Music() {
 
   useEffect(() => {
     const startMusic = () => {
-      if (videoId) setYoutubeActive(true)
+      if (videoId) frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*')
       else audioRef.current?.play().catch(() => setPlaying(false))
       setPlaying(true)
     }
@@ -39,11 +38,6 @@ export default function Music() {
 
   const toggle = () => {
     if (videoId) {
-      if (!youtubeActive) {
-        setYoutubeActive(true)
-        setPlaying(true)
-        return
-      }
       youtubeCommand(playing ? 'pauseVideo' : 'playVideo')
       setPlaying((value) => !value)
       return
@@ -59,14 +53,12 @@ export default function Music() {
 
   return (
     <>
-      {videoId && youtubeActive && (
+      {videoId && (
         <iframe
           ref={frameRef}
           title="A Thousand Years — Christina Perri"
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
+          src={`https://www.youtube.com/embed/${videoId}?autoplay=0&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
           allow="autoplay; encrypted-media"
-          loading="lazy"
-          onLoad={() => youtubeCommand('playVideo')}
           className="fixed w-px h-px -left-10 bottom-0 opacity-0 pointer-events-none"
         />
       )}

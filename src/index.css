@@ -782,7 +782,7 @@ body::after {
 .composition-date-medallion {
   position: absolute;
   z-index: 2;
-  top: 71.7%;
+  top: 70.7%;
   left: 21%;
   width: 27%;
   aspect-ratio: 1;
@@ -811,7 +811,7 @@ body::after {
   transform: translate(-50%,-50%) rotate(2deg);
   color: #fff7ea;
   text-shadow: 0 3px 5px rgba(38,4,16,.3);
-  font: 400 clamp(1.5rem,6.6vw,3rem)/1 'Parisienne',cursive;
+  font: 400 clamp(1.25rem,5.5vw,2.5rem)/1 'Parisienne',cursive;
 }
 .composition-monogram i { margin: .25em -.11em 0; color: #d8b673; font-size: .36em; }
 /* ===== COUNTING DAYS STATIONERY ===== */
@@ -1311,7 +1311,7 @@ body::after {
   transform: translateX(-50%);
   color: rgba(103,26,49,.18);
   text-shadow: 0 2px white,1px 3px 4px rgba(103,26,49,.1);
-  font: 400 clamp(4rem,17vw,6.1rem)/.78 'Parisienne',cursive;
+  font: 400 clamp(3.35rem,14.5vw,5.2rem)/.8 'Parisienne',cursive;
 }
 .closed-cover-monogram i { margin: .45em -.18em 0; color: rgba(103,26,49,.12); font-size: .42em; }
 .closed-cover-title {
