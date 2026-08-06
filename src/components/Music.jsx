@@ -7,9 +7,9 @@ function youtubeId(url = '') {
 
 export default function Music() {
   const [playing, setPlaying] = useState(false)
+  const [youtubeActive, setYoutubeActive] = useState(false)
   const audioRef = useRef(null)
   const frameRef = useRef(null)
-  const playRequestedRef = useRef(false)
   const videoId = youtubeId(WEDDING.musicUrl)
 
   const youtubeCommand = (func) => {
@@ -27,10 +27,8 @@ export default function Music() {
 
   useEffect(() => {
     const startMusic = () => {
-      if (videoId) {
-        playRequestedRef.current = true
-        youtubeCommand('playVideo')
-      } else audioRef.current?.play().catch(() => setPlaying(false))
+      if (videoId) setYoutubeActive(true)
+      else audioRef.current?.play().catch(() => setPlaying(false))
       setPlaying(true)
     }
     window.addEventListener('wedding:play-music', startMusic)
@@ -41,7 +39,11 @@ export default function Music() {
 
   const toggle = () => {
     if (videoId) {
-      playRequestedRef.current = !playing
+      if (!youtubeActive) {
+        setYoutubeActive(true)
+        setPlaying(true)
+        return
+      }
       youtubeCommand(playing ? 'pauseVideo' : 'playVideo')
       setPlaying((value) => !value)
       return
@@ -57,15 +59,14 @@ export default function Music() {
 
   return (
     <>
-      {videoId && (
+      {videoId && youtubeActive && (
         <iframe
           ref={frameRef}
           title="A Thousand Years — Christina Perri"
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=0&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
+          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
           allow="autoplay; encrypted-media"
-          onLoad={() => {
-            if (playRequestedRef.current) youtubeCommand('playVideo')
-          }}
+          loading="lazy"
+          onLoad={() => youtubeCommand('playVideo')}
           className="fixed w-px h-px -left-10 bottom-0 opacity-0 pointer-events-none"
         />
       )}
