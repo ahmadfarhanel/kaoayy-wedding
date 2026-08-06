@@ -8,7 +8,7 @@ export const WEDDING = {
   date: '2027-01-30T08:00:00+07:00',
   location: 'Leuwi Asri Resto',
   address: 'Jalan Raya Bayongbong KM 10 Kp Batudatar, Karyajaya, Bayongbong, Garut, Jawa Barat 44162',
-  mapsUrl: 'https://maps.google.com/?q=Leuwi+Asri+Resto+Jalan+Raya+Bayongbong+KM+10+Batudatar+Garut',
+  mapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=Leuwi%20Asri%20Resto%2C%20Jalan%20Raya%20Bayongbong%20KM%2010%2C%20Karyajaya%2C%20Bayongbong%2C%20Garut%2C%20Jawa%20Barat%2044162',
   theme: 'burgundy', // pink | gold | navy | sage | blue | burgundy
   musicUrl: 'https://www.youtube.com/watch?v=rtOvBOTyX00',
   musicTitle: 'A Thousand Years · Christina Perri',
