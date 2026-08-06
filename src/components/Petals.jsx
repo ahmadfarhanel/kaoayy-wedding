@@ -40,6 +40,9 @@ export default function Petals({ count = 16 }) {
           }}
         />
       ))}
+      <span className="ambient-butterfly butterfly-flight-one" aria-hidden="true"><i /></span>
+      <span className="ambient-butterfly butterfly-flight-two" aria-hidden="true"><i /></span>
+      <span className="ambient-butterfly butterfly-flight-three" aria-hidden="true"><i /></span>
       <style>{`@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}`}</style>
     </div>
   )

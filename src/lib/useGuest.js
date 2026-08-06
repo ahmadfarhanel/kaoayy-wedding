@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 import { getSupabase } from './lazySupabase.js'
-import { tokenFromQuery } from '../lib/csv.js'
+
+function formatGuestName(value = '') {
+  return value
+    .replace(/[-_+]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toLocaleUpperCase('id-ID') + word.slice(1).toLocaleLowerCase('id-ID'))
+    .join(' ')
+}
 
 // Resolve token + guest name from URL ?to=...
-// name = from DB via token when found, otherwise fall back to raw ?to value.
+// name = from DB via token when found, otherwise use a readable title-cased slug.
 // Returns: { guest, token, loading }
 export default function useGuest() {
-  const token = tokenFromQuery()
-  const [guest, setGuest] = useState(token)
+  const token = new URLSearchParams(window.location.search).get('to') || ''
+  const [guest, setGuest] = useState(() => formatGuestName(token))
   const [loading, setLoading] = useState(Boolean(token))
 
   useEffect(() => {

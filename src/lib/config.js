@@ -4,12 +4,8 @@ import imgB from '../assets/galeri2-optimized.jpg'
 import imgC from '../assets/galeri3-optimized.jpg'
 
 export const WEDDING = {
-  groom: 'Ahmad Farhan El Ramdhani',
-  bride: 'Rahayu Siti Karmila',
   shortName: 'Rahayu & Farhan',
   date: '2027-01-30T08:00:00+07:00',
-  groomParents: 'Bpk. [Ayah Groom] & Ibu [Ibu Groom]',
-  brideParents: 'Bpk. [Ayah Bride] & Ibu [Ibu Bride]',
   location: 'Leuwi Asri Resto',
   address: 'Jalan Raya Bayongbong KM 10 Kp Batudatar, Karyajaya, Bayongbong, Garut, Jawa Barat 44162',
   mapsUrl: 'https://maps.google.com/?q=Leuwi+Asri+Resto+Jalan+Raya+Bayongbong+KM+10+Batudatar+Garut',
@@ -17,24 +13,21 @@ export const WEDDING = {
   musicUrl: 'https://www.youtube.com/watch?v=rtOvBOTyX00',
   musicTitle: 'A Thousand Years · Christina Perri',
   coverQuote: 'Assalamu\u0027alaikum Wr. Wb',
-  rsvpDeadline: '2027-01-20',
   gallery: [
     imgA, imgB, imgC,
     imgC, imgB, imgA,
   ], // 6 foto: carousel 1 = A,B,C · carousel 2 = C,B,A
   heroPhoto: imgC, // portrait photo used in hero/couple section
   quote: 'The best love is the kind that awakens the soul and makes us reach for more, that plants a fire in our hearts and brings peace to our minds.',
-  quoteAuthor: 'Nicholas Sparks, "The Notebook"',
   bismillah: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
   assalamualaikum: 'Assalamualaikum Warahmatullahi Wabarakatuh',
-  opening: 'Tanpa mengurangi rasa hormat, kami mengundang Anda untuk berkenan menghadiri acara pernikahan kami:',
+  opening: 'Dalam suasana hangat dan intim, kami mengundang Anda untuk menjadi bagian dari perayaan pernikahan kami:',
   openingFirst: 'Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta\u0027ala, insyaAllah kami akan menyelenggarakan acara:',
   ayah: { text: 'Dan segala sesuatu Kami ciptakan berpasang-pasangan agar kamu mengingat (kebesaran Allah).', ref: 'QS. Adh-Dhariyat: 49' },
-  coupleFirst: 'Wahyu & Riski',
-  groomFull: 'Ahmad Farhan El Ramdhani',
-  brideFull: 'Rahayu Siti Karmila',
-  groomDesc: 'Putra pertama dari Bapak [Ayah Groom] dan Ibu [Ibu Groom]',
-  brideDesc: 'Putri pertama dari Bapak [Ayah Bride] dan Ibu [Ibu Bride]',
+  groomFull: 'Ahmad Farhan El Ramdhani S.Kom',
+  brideFull: 'Rahayu Siti Karmila S.M',
+  groomDesc: 'Putra pertama dari Bapak Mustopa Romdon (alm) dan Ibu Luli Patlia (alm)',
+  brideDesc: 'Putri pertama dari Bapak Ahmad Sobar dan Ibu Aras Karwiani',
   storyTitle: 'Kisah Cinta Kami',
   story: [
     'Perkenalan kami dimulai dari sebuah proyek bersama yang membawa kami semakin dekat. Kesamaan visi dan nilai membuat kami saling menghargai, hingga tumbuh perasaan yang ingin dijaga dalam bingkai syariat.',
@@ -46,24 +39,19 @@ export const WEDDING = {
     'Menuju selamanya bersama',
   ],
   courtesy: 'Demi kelancaran acara, mohon konfirmasi kehadiran dan menuju lokasi acara kami di bawah ini.',
-  thankText: 'Terima kasih atas perhatian dan doa restu Anda, yang menjadi kebahagiaan serta kehormatan besar bagi kami.',
+  thankText: 'Terima kasih telah menjadi bagian dari perayaan kecil dan hangat kami. Kehadiran serta doa restu Anda menjadi kebahagiaan yang sangat berarti bagi kami.',
   closingAku: 'Wassalamualaikum Warahmatullahi Wabarakatuh',
   hamdalah: 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَۙ',
   // Google Calendar "Save The Date" link.
   saveDateUrl: 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Wedding%20Rahayu%20%26%20Farhan&dates=20270130T010000Z/20270130T160000Z&details=Leuwi%20Asri%20Resto%2C%20Garut',
   giftRegistry: [
-    { title: 'Rekening BRI', value: '0987654321 a.n. Rahayu Siti Karmila' },
-    { title: 'Rekening BNI', value: '1234567890 a.n. Ahmad Farhan' },
+    { title: 'Rekening Mandiri', value: '1770025165298 a.n. Rahayu Siti Karmila' },
+    { title: 'Rekening Mandiri', value: '1030007879030 a.n. Ahmad Farhan El Ramdhani' },
   ],
-  liveStreamUrl: '#', // put YouTube/streaming URL here
   // Public domain for guest links. Leave '' = use auto domain
   // (correct when deployed). Example 'https://ahmad-rahayu.vercel.app' to
   // lock links so they don't change even when opened from localhost/admin.
   publicUrl: '',
-  // Event schedule (card grid). map/save: optional action buttons.
-  events: [
-    { label: 'Akad Nikah', time: '08.00 - selesai', title: 'Sabtu, 30 Januari 2027', place: 'Leuwi Asri Resto', map: 'https://maps.google.com/?q=Leuwi+Asri+Resto+Jalan+Raya+Bayongbong+KM+10+Batudatar+Garut', save: true, rsvp: true },
-  ],
   schedule: [
     { time: '07.00', title: 'Penyambutan Tamu Calon Pengantin Pria' },
     { time: '08.00', title: 'Prosesi Akad Nikah' },

@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react'
-import { QRCodeSVG } from 'qrcode.react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Petals from '../components/Petals.jsx'
 import Music from '../components/Music.jsx'
 import Reveal from '../components/Reveal.jsx'
+import SectionIllustration from '../components/SectionIllustration.jsx'
 import { WEDDING } from '../lib/config.js'
 import useGuest from '../lib/useGuest.js'
 import { getSupabase } from '../lib/lazySupabase.js'
 import timelineDrapery from '../assets/wedding-timeline-drapery-alpha-v2.webp'
-import closedInvitationCover from '../assets/invitation-closed-cover-3d.webp'
-import openedInvitationCover from '../assets/invitation-composition-3d.jpg'
+import closedInvitationCover from '../assets/invitation-closed-cover-original-v2.webp'
+import openedInvitationCover from '../assets/invitation-composition-original-v2.webp'
+
+const LazyQRCode = lazy(() => import('qrcode.react').then(({ QRCodeSVG }) => ({ default: QRCodeSVG })))
 
 const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -24,12 +26,7 @@ export default function Home() {
     <div className="min-h-screen bg-transparent text-[var(--ink)] relative">
       <Music />
       {!open ? <Splash onOpen={() => setOpen(true)} guest={guest} /> : <div className="page-enter"><Invitation guest={guest} token={token} /></div>}
-      <BottomNav contentOpen={open} onNavigate={(hash) => {
-        if (open) return
-        window.dispatchEvent(new Event('wedding:play-music'))
-        setOpen(true)
-        window.setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }), 160)
-      }} />
+      {open && <BottomNav />}
     </div>
   )
 }
@@ -48,13 +45,15 @@ function Splash({ onOpen, guest }) {
       <div className="closed-cover-stage" onClick={openEnvelope}>
         <img src={closedInvitationCover} alt="Amplop undangan pernikahan Rahayu dan Farhan" fetchPriority="high" />
         <div className="closed-cover-monogram" aria-hidden="true"><span>R</span><i>&amp;</i><span>F</span></div>
-        <div className="closed-cover-title"><span>You&#39;re</span><strong>Invited</strong></div>
-        <div className="closed-cover-guest">
-          <span>Dear,</span>
-          <strong>{guest || 'Tamu Undangan'}</strong>
-          <small>Mohon maaf apabila terdapat kesalahan penulisan nama atau gelar</small>
+        <div className="closed-cover-title"><span>You&#39;re</span><strong>Invited</strong><small>An Intimate Wedding</small></div>
+        <div className="closed-cover-actions">
+          <div className="closed-cover-guest">
+            <span>Dear,</span>
+            <strong>{guest || 'Tamu Undangan'}</strong>
+            <small>Mohon maaf apabila terdapat kesalahan penulisan nama atau gelar</small>
+          </div>
+          <button type="button" onClick={(event) => { event.stopPropagation(); openEnvelope() }} disabled={opening} className="closed-cover-button">Buka Undangan</button>
         </div>
-        <button type="button" onClick={(event) => { event.stopPropagation(); openEnvelope() }} disabled={opening} className="closed-cover-button">Buka Undangan</button>
       </div>
     </div>
   )
@@ -85,7 +84,7 @@ function Hero({ guest }) {
       <div className="opened-invitation-stage">
         <img src={openedInvitationCover} alt="Amplop terbuka pernikahan Rahayu dan Farhan" fetchPriority="high" />
         <div className="composition-card-copy">
-          <small>The Wedding of</small>
+          <small>An Intimate Wedding</small>
           <h1>Rahayu</h1><i>&amp;</i><h1>Farhan</h1>
         </div>
         <div className="composition-date-medallion">
@@ -97,6 +96,7 @@ function Hero({ guest }) {
         <div className="opened-hero-guest"><span>Dengan penuh sukacita mengundang</span><strong>{guest || 'Tamu Undangan'}</strong></div>
       </div>
       <a href="#mempelai" className="opened-scroll-cue">Lihat undangan <span>↓</span></a>
+      <SectionIllustration variant="welcome" className="hero-section-illustration" />
     </section>
   )
 }
@@ -133,6 +133,7 @@ function MemorySlideshow() {
         <div className="memory-progress">
           {memories.map((_, i) => <button key={i} onClick={() => setIndex(i)} className={i === index ? 'active' : ''} aria-label={`Lihat kenangan ${i + 1}`} />)}
         </div>
+        <SectionIllustration variant="memory" />
       </div>
     </section>
   )
@@ -174,7 +175,7 @@ function Couple() {
           <span className="plaque-flourish plaque-flourish-right" aria-hidden="true">❦</span>
           <div className="plaque-greeting">
             <p>{WEDDING.coverQuote}</p>
-            <span>Dengan penuh rasa syukur, kami mengundang Anda untuk hadir dan memberikan doa restu.</span>
+            <span>Dalam perayaan yang hangat dan intim bersama orang-orang terkasih, kami mengundang Anda untuk hadir dan memberikan doa restu.</span>
           </div>
           <div className="plaque-person">
             <small>The Bride · Mempelai Wanita</small>
@@ -193,6 +194,7 @@ function Couple() {
         </article>
 
         <p className="couple-plaque-note">Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
+        <SectionIllustration variant="couple" />
       </div>
     </section>
   )
@@ -206,9 +208,10 @@ function Ayah() {
       <div><p className="section-kicker">Janji yang suci</p><blockquote>{WEDDING.ayah.text}</blockquote><cite>{WEDDING.ayah.ref}</cite></div>
       <div className="ayah-arabic-wrap">
         <span aria-hidden="true">❦</span>
-        <p className="ayah-arabic">﴿ وَمِنْ كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ ﴾</p>
+        <p className="ayah-arabic">وَمِنْ كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ</p>
         <span aria-hidden="true">❦</span>
       </div>
+      <SectionIllustration variant="vow" />
     </section>
   )
 }
@@ -225,6 +228,7 @@ function Story() {
         <button onClick={() => setShow(true)}
           className="editorial-link mt-7">Baca kisah kami <span>→</span></button>
       </div>
+      <SectionIllustration variant="story" />
       {show && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6" onClick={() => setShow(false)}>
           <div className="max-w-md bg-white rounded-2xl p-8 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
@@ -254,8 +258,6 @@ function CountdownSection() {
   const cells = [['Hari', t.hari], ['Jam', t.jam], ['Menit', t.menit], ['Detik', t.detik]]
   return (
     <section id="tanggal" className="editorial-countdown stationery-date-section section-pad text-center relative overflow-hidden">
-      <span className="date-floral date-floral-top" aria-hidden="true" />
-      <span className="date-floral date-floral-bottom" aria-hidden="true" />
       <div className="section-inner">
         <header className="date-card-heading">
           <h2><span>Counting</span><strong>Days</strong></h2>
@@ -295,6 +297,7 @@ function CountdownSection() {
           </div>
           <p className="calendar-full-date">{fmtDate(WEDDING.date)}</p>
         </div>
+        <SectionIllustration variant="countdown" />
       </div>
     </section>
   )
@@ -309,6 +312,13 @@ function Events() {
         <p>Sabtu, 30 Januari 2027</p>
       </div>
       <img className="timeline-drapery" src={timelineDrapery} alt="" aria-hidden="true" decoding="async" />
+      <div className="timeline-flowers" aria-hidden="true">
+        {['left', 'right'].map((side) => (
+          <span key={side} className={`motion-flower motion-flower-${side}`}>
+            {Array.from({ length: 6 }, (_, index) => <i key={index} style={{ '--petal-index': index }} />)}
+          </span>
+        ))}
+      </div>
       <div className="timeline-paper">
         <div className="timeline-list">
           {WEDDING.schedule.map((item, index) => (
@@ -351,11 +361,14 @@ function MapsSection() {
       <div className="location-copy"><p className="section-kicker">Lokasi acara</p><h2>{WEDDING.location}</h2><p>{WEDDING.courtesy}</p><address>{WEDDING.address}</address>
       <a href={WEDDING.mapsUrl} target="_blank" rel="noreferrer" className="editorial-link">Buka Google Maps <span>→</span></a></div>
       <div className="location-qr"><div className="qr-location mx-auto">
-        <QRCodeSVG value={WEDDING.mapsUrl} size={150} level="H" bgColor="#fffdf8" fgColor="#3f2628" marginSize={1} />
+        <Suspense fallback={<span className="qr-loading" aria-hidden="true" />}>
+          <LazyQRCode value={WEDDING.mapsUrl} size={150} level="H" bgColor="#fffdf8" fgColor="#3f2628" marginSize={1} />
+        </Suspense>
         <span className="qr-monogram">R&amp;F</span>
       </div>
       <p className="mt-3 text-[10px] uppercase tracking-[.2em] text-[var(--gold)]">Pindai untuk petunjuk arah</p>
       </div>
+      <SectionIllustration variant="location" />
     </section>
   )
 }
@@ -375,6 +388,7 @@ function Gallery() {
           </button>
         ))}
       </div>
+      <SectionIllustration variant="gallery" />
       </div>
       {big && (
         <div className="modal-backdrop fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-6" onClick={() => setBig(null)}>
@@ -419,6 +433,7 @@ function Gift() {
           </div>
         )}
       </div>
+      <SectionIllustration variant="gift" />
       </div>
     </section>
   )
@@ -433,6 +448,7 @@ function WishSection({ guest, token }) {
   const [wishes, setWishes] = useState([])
   const [sending, setSending] = useState(false)
   const [wishMsg, setWishMsg] = useState(null) // {ok,text}
+  const wishesScrollRef = useRef(null)
 
   useEffect(() => {
     let supabase
@@ -462,6 +478,7 @@ function WishSection({ guest, token }) {
     const supabase = await getSupabase()
     if (supabase) {
       setSending(true)
+      let optimisticId = null
       try {
         // anti-spam: batasi jumlah ucapan per nama
         const { count, error: cntErr } = await supabase
@@ -472,19 +489,33 @@ function WishSection({ guest, token }) {
           setSending(false)
           return
         }
-        const { error } = await supabase.from('ucapan').insert({ nama: nm, pesan: msg })
+        optimisticId = `optimistic-${Date.now()}`
+        const optimisticWish = { id: optimisticId, nama: nm, pesan: msg, created_at: new Date().toISOString(), optimistic: true }
+        setWishes((current) => [optimisticWish, ...current].slice(0, 50))
+        window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
+
+        const { data: insertedWish, error } = await supabase.from('ucapan').insert({ nama: nm, pesan: msg }).select('*').single()
         if (error) throw error
+        setWishes((current) => [
+          insertedWish,
+          ...current.filter((item) => item.id !== optimisticId && item.id !== insertedWish.id),
+        ].slice(0, 50))
+        optimisticId = null
         if (hadir && token) {
           const r = await supabase.from('rsvp').insert({ nama: nm, status: hadir, jumlah_orang: 1, ucapan: msg, guest_token: token })
           if (r.error) throw r.error
         }
         setWishMsg({ ok: true, text: 'Ucapan terkirim dan langsung tampil. Terima kasih 🙏' })
       } catch (err) {
+        if (optimisticId) setWishes((current) => current.filter((item) => item.id !== optimisticId))
         setWishMsg({ ok: false, text: 'Gagal mengirim: ' + err.message })
       }
       setSending(false)
     }
-    if (!supabase) setWishes((w) => [{ nama: nm, pesan: msg, created_at: new Date().toISOString() }, ...w])
+    if (!supabase) {
+      setWishes((w) => [{ nama: nm, pesan: msg, created_at: new Date().toISOString() }, ...w])
+      window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
+    }
     setPesan('')
   }
 
@@ -531,7 +562,7 @@ function WishSection({ guest, token }) {
 
           <div className="guestbook-wishes">
             <div className="wishes-heading"><div><p className="font-display text-2xl text-[var(--accent)]">Doa dari Tamu</p><p className="text-xs opacity-45 mt-1">Diperbarui secara langsung</p></div><span className="live-badge"><i /> Live</span></div>
-            <div className="wishes-scroll">
+            <div ref={wishesScrollRef} className="wishes-scroll">
               {wishes.map((w, i) => (
                 <div key={w.id || i} className="wish-card wish-enter p-5 text-left flex gap-3">
                   <span className="wish-avatar">{w.nama?.trim()?.[0]?.toUpperCase() || '?'}</span>
@@ -545,6 +576,7 @@ function WishSection({ guest, token }) {
             </div>
           </div>
         </div>
+        <SectionIllustration variant="wishes" />
       </div>
     </section>
   )
@@ -562,6 +594,7 @@ function Closing() {
       <p className="closing-thanks">{WEDDING.thankText}</p>
       <p className="font-display text-2xl md:text-3xl mt-7 italic leading-snug text-white">{WEDDING.closingAku}</p>
       <p className="font-arabic text-3xl mt-5 text-[#e5cd9f]">{WEDDING.hamdalah}</p>
+      <SectionIllustration variant="closing" />
       </div>
     </section>
   )
@@ -593,7 +626,7 @@ function Icon({ name }) {
   )
 }
 
-function BottomNav({ contentOpen, onNavigate }) {
+function BottomNav() {
   const [active, setActive] = useState('#beranda')
   useEffect(() => {
     const sections = NAV_ITEMS.map(([hash]) => document.querySelector(hash)).filter(Boolean)
@@ -603,18 +636,12 @@ function BottomNav({ contentOpen, onNavigate }) {
     }, { rootMargin: '-30% 0px -55%', threshold: [0, .15, .5] })
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
-  }, [contentOpen])
+  }, [])
   return (
     <nav className="nav-glass fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full px-2 py-2">
       {NAV_ITEMS.map(([h, name], i) => (
         <a key={i} href={h} aria-current={active === h ? 'page' : undefined}
-          onClick={(event) => {
-            setActive(h)
-            if (!contentOpen) {
-              event.preventDefault()
-              onNavigate?.(h)
-            }
-          }}
+          onClick={() => setActive(h)}
           className={`nav-item px-3 py-2 rounded-full text-[var(--accent)] transition ${active === h ? 'is-active' : 'opacity-55'}`} aria-label={name}>
           <Icon name={name} />
         </a>

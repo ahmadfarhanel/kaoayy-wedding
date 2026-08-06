@@ -48,7 +48,3 @@ export function makeLink(token) {
   const basePath = window.location.pathname.replace(/\/admin.*$/, '') || '/'
   return `${origin}${basePath}?to=${token}`
 }
-
-export function tokenFromQuery() {
-  return new URLSearchParams(window.location.search).get('to') || ''
-}
