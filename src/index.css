@@ -751,7 +751,7 @@ body::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .35rem;
+  gap: .12rem;
   transform: translate(-50%,-50%);
   text-align: center;
   color: #671a31;
@@ -759,8 +759,7 @@ body::after {
 }
 .composition-card-copy small {
   display: block;
-  margin: 0 0 .55rem;
-  padding-bottom: .2rem;
+  margin: 0 0 .22rem;
   color: #77515b;
   font: 500 clamp(.45rem,1.7vw,.67rem)/1.2 'Cormorant Garamond',serif;
   letter-spacing: .08em;
@@ -768,17 +767,17 @@ body::after {
 }
 .composition-card-copy h1 {
   margin: 0;
-  padding: .16em .08em .12em;
-  font: 500 clamp(2.15rem,9.5vw,4.1rem)/1.3 'Parisienne',cursive;
+  padding: .06em .08em;
+  font: 500 clamp(2.15rem,9.5vw,4.1rem)/1.15 'Parisienne',cursive;
   letter-spacing: .01em;
   white-space: nowrap;
 }
 .composition-card-copy i {
   display: block;
-  margin: .15rem 0;
-  padding: .15em 0;
+  margin: .04rem 0;
+  padding: .05em 0;
   color: #a98a3b;
-  font: 500 clamp(1.05rem,4vw,1.7rem)/1.35 'Parisienne',cursive;
+  font: 500 clamp(1.05rem,4vw,1.7rem)/1.15 'Parisienne',cursive;
 }
 .composition-date-medallion {
   position: absolute;
