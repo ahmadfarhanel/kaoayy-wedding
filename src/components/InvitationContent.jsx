@@ -441,7 +441,7 @@ function Gallery() {
         <SectionIllustration variant="gallery" />
       </div>
 
-      {showAll && (
+      {showAll && createPortal(
         <div className="modal-backdrop gallery-grid-backdrop" onClick={() => setShowAll(false)}>
           <div className="gallery-grid-modal" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true" aria-label="Semua foto galeri">
             <div className="gallery-grid-header">
@@ -457,10 +457,12 @@ function Gallery() {
                   type="button"
                   key={`grid-${src}-${i}`}
                   className={`gallery-grid-tile ${i === active ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setActive(i)
-                    setLightboxIndex(i)
-                  }}
+                   onClick={() => {
+                     setActive(i)
+                     setShowAll(false)
+                     setLightboxIndex(i)
+                   }}
+
                   aria-label={`Buka foto ${i + 1}`}
                 >
                   <img src={src} alt={`Momen prewedding ${i + 1}`} loading="lazy" decoding="async" />
@@ -469,10 +471,10 @@ function Gallery() {
               ))}
             </div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
 
-      {lightboxIndex !== null && (
+      {lightboxIndex !== null && createPortal(
+
         <div
           className="modal-backdrop gallery-lightbox"
           onClick={() => setLightboxIndex(null)}
@@ -509,9 +511,9 @@ function Gallery() {
           <div className="gallery-lightbox-counter" onClick={(event) => event.stopPropagation()}>
             {String(lightboxIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </div>
-        </div>
-      )}
-    </section>
+         </div>, document.body)}
+     </section>
+
   )
 }
 
