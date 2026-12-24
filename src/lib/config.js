@@ -66,7 +66,7 @@ export const WEDDING = {
   // Public domain for guest links. Leave '' = use auto domain
   // (correct when deployed). Example 'https://ahmad-rahayu.vercel.app' to
   // lock links so they don't change even when opened from localhost/admin.
-  publicUrl: '',
+  publicUrl: 'https://rahayufarhan.live',
   schedule: [
     { time: '08.00', title: 'Akad Nikah' },
     { time: '11.00 – 13.00', title: 'Ramah Tamah' },

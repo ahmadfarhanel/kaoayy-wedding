@@ -97,6 +97,7 @@ body.is-opened::after {
 .lux-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 
 .invitation-main { overflow: clip; background: var(--bg); }
+.invitation-main section[id] { scroll-margin-top: 1rem; }
 .theme-ivory { background: var(--surface); }
 .theme-mist { background: var(--surface-alt); }
 .section-pad { padding: 6rem 1.5rem; position: relative; }
@@ -437,7 +438,7 @@ body.is-opened::after {
   72% { transform: translate3d(74vw,3vh,0) rotate(-7deg); }
   100% { opacity: 0; transform: translate3d(calc(100vw + 65px),-4vh,0) rotate(5deg); }
 }
-.invitation-main > .reveal-css { content-visibility: auto; contain-intrinsic-size: auto 760px; }
+.invitation-main > .reveal-css { contain-intrinsic-size: auto 760px; }
 
 /* Refined opening, couple portraits, and premium schedule */
 .editorial-opening.opening-simple { display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; min-height: 64vh; text-align: center; }

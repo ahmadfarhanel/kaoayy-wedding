@@ -29,6 +29,8 @@ export default function Admin() {
   const [allUcapan, setAllUcapan] = useState([])
   const [allRsvp, setAllRsvp] = useState([])
   const [loading, setLoading] = useState(false)
+  const [manualName, setManualName] = useState('')
+  const [manualPhone, setManualPhone] = useState('')
   const [msg, setMsg] = useState('')
   const [session, setSession] = useState(null)
   const [authChecked, setAuthChecked] = useState(false)
@@ -104,6 +106,32 @@ export default function Admin() {
     setMsg(`✅ ${rows.length} tamu ditambahkan. Link undangan pribadi siap dibagikan.`)
     e.target.value = ''
     load()
+  }
+
+  const addManualGuest = async (event) => {
+    event.preventDefault()
+    const nama = manualName.trim()
+    if (!nama) return setMsg('Nama tamu wajib diisi.')
+    let token = slugify(nama)
+    const { data: existing } = await supabase.from('tamu').select('token')
+    const used = new Set((existing || []).map((item) => item.token))
+    const base = token
+    let suffix = 2
+    while (used.has(token)) token = `${base}-${suffix++}`
+    const { error } = await supabase.from('tamu').insert({ nama, wa: manualPhone.replace(/[^0-9]/g, ''), token })
+    if (error) return setMsg('Error menambah tamu: ' + error.message)
+    setManualName('')
+    setManualPhone('')
+    setMsg(`Tamu ${nama} berhasil ditambahkan.`)
+    load()
+  }
+
+  const shareGuest = (guest) => {
+    const link = makeLink(guest.token)
+    const message = `Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth.\n${guest.nama},\n\nDengan memohon Rahmat dan Ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i dalam acara pernikahan kami.\n\nUndangan Digital:\n${link}\n\nAtas kehadiran dan doa restunya kami ucapkan terima kasih.\n\nWassalamu’alaikum Warahmatullahi Wabarakatuh.`
+    const phone = String(guest.wa || '').replace(/[^0-9]/g, '')
+    if (!phone) return setMsg(`Nomor WhatsApp ${guest.nama} belum diisi.`)
+    window.location.assign(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`)
   }
 
   const exportLinks = () => {
@@ -257,9 +285,15 @@ export default function Admin() {
 
         {activeTab === 'admin' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
           <h2 className="font-semibold mb-3">Data Admin · Import Daftar Tamu (Bulk)</h2>
+          <form onSubmit={addManualGuest} className="mb-4 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
+            <input value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder="Nama tamu" className="rounded-lg border px-3 py-2 text-sm" />
+            <input value={manualPhone} onChange={(event) => setManualPhone(event.target.value)} placeholder="Nomor WhatsApp" className="rounded-lg border px-3 py-2 text-sm" />
+            <button className="rounded-lg bg-pink-600 px-4 py-2 text-sm font-medium text-white">Tambah Tamu</button>
+          </form>
           <p className="text-xs text-gray-500 mb-3">
-            Format CSV: kolom <b>nama</b> dan <b>no_wa</b> (contoh: <code>Budi,08123456789</code>). Tiap baris = satu tamu.
-          </p>
+             Format CSV: kolom <b>nama</b> dan <b>no_wa</b> (contoh: <code>Budi,08123456789</code>). Tiap baris = satu tamu.
+           </p>
+
           <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-pink-600 text-white text-sm cursor-pointer hover:bg-pink-700 transition-colors">
             {loading ? 'Memproses…' : '⬆ Pilih file CSV'}
             <input type="file" accept=".csv,.txt" className="hidden" onChange={onUpload} disabled={loading} />
@@ -273,7 +307,7 @@ export default function Admin() {
         {activeTab === 'rsvp' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
           <h2 className="font-semibold mb-3">Semua Ucapan ({allUcapan.length})</h2>
           <div className="max-h-80 overflow-y-auto space-y-2">
-            {allUcapan.length ? allUcapan.map((w) => <div key={w.id} className="rounded-xl bg-gray-50 p-3"><div className="flex justify-between gap-2"><strong className="text-sm text-pink-700">{w.nama || 'Tamu'}</strong><span className="text-xs text-gray-400">{w.status === 'hadir' ? '✓ Hadir' : w.status === 'tidak' ? '× Berhalangan' : ''}</span></div><p className="mt-1 text-sm text-gray-600 break-words">{w.pesan}</p><button type="button" onClick={() => deleteUcapan(w)} className="mt-2 text-xs font-medium text-red-500">Hapus ucapan</button></div>) : <p className="text-sm text-gray-400">Belum ada ucapan.</p>}
+            {allUcapan.length ? allUcapan.map((w) => <div key={w.id} className="rounded-xl bg-gray-50 p-3"><div className="flex justify-between gap-2"><strong className="text-sm text-pink-700">{w.nama || 'Tamu'}</strong><span className="text-xs text-gray-400">{w.status === 'hadir' ? '✓ Hadir' : w.status === 'tidak' ? '× Berhalangan' : ''}</span></div><p className="mt-1 text-sm text-gray-600 break-words">{w.pesan}</p><button type="button" onClick={() => deleteUcapan(w)} className="mt-2 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Hapus ucapan</button></div>) : <p className="text-sm text-gray-400">Belum ada ucapan.</p>}
           </div>
         </div>}
 
@@ -319,11 +353,13 @@ export default function Admin() {
 
                     <td className="py-2 text-right">
                       <button
+                        type="button"
                         onClick={() => deleteTamu(t)}
                         className="text-red-500 hover:text-red-700 text-xs font-medium px-2 py-1"
                         title="Hapus undangan ini"
                        >🗑 Hapus</button>
-                       {t.rsvp?.[0] && <button onClick={() => deleteRsvp(t)} className="ml-2 text-orange-600 hover:text-orange-800 text-xs font-medium px-2 py-1" title="Hapus RSVP dan ucapan">Hapus RSVP</button>}
+                       <button type="button" onClick={() => shareGuest(t)} className="ml-2 text-green-600 hover:text-green-800 text-xs font-medium px-2 py-1">WhatsApp</button>
+                       {t.rsvp?.[0] && <button type="button" onClick={() => deleteRsvp(t)} className="ml-2 text-orange-600 hover:text-orange-800 text-xs font-medium px-2 py-1" title="Hapus RSVP dan ucapan">Hapus RSVP</button>}
 
                     </td>
                   </tr>

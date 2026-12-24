@@ -823,7 +823,12 @@ function BottomNav() {
     <nav className="nav-glass fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full px-2 py-2">
       {NAV_ITEMS.map(([h, name], i) => (
         <a key={i} href={h} aria-current={active === h ? 'page' : undefined}
-          onClick={() => setActive(h)}
+          onClick={(event) => {
+            event.preventDefault()
+            setActive(h)
+            const target = document.querySelector(h)
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }}
           className={`nav-item px-3 py-2 rounded-full text-[var(--accent)] transition ${active === h ? 'is-active' : 'opacity-55'}`} aria-label={name}>
           <Icon name={name} />
         </a>
