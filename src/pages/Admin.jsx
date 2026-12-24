@@ -357,7 +357,7 @@ export default function Admin() {
                   <th className="py-2 pr-4">Nama</th>
                   <th className="py-2 pr-4">No WA</th>
                   <th className="py-2 pr-4">Status</th>
-                  <th className="py-2 pr-4">Jumlah</th>
+
                   <th className="py-2 pr-4">Ucapan</th>
                   <th className="py-2 text-right">Aksi</th>
                 </tr>
@@ -366,16 +366,18 @@ export default function Admin() {
                  {filteredTamu.map((t, i) => (
 
                   <tr key={t.id || i} className="border-b border-gray-100 align-top">
-                    <td className="py-2 pr-4 font-medium">{t.nama}</td>
+                     <td className="py-2 pr-4 font-medium"><span className="block">{t.nama}</span><small className="mt-1 block text-xs font-normal text-gray-400">WhatsApp: {t.wa || 'Nomor belum diisi'}</small></td>
+
                     <td className="py-2 pr-4 text-gray-500">{t.wa || '-'}</td>
                     <td className="py-2 pr-4">
                       {t.rsvp?.[0]?.status === 'hadir'
-                        ? <span className="text-green-600">✅ Hadir</span>
-                        : t.rsvp?.[0]?.status === 'tidak'
-                        ? <span className="text-red-500">✖ Berhalangan</span>
-                        : <span className="text-gray-400">Belum</span>}
+                         ? <span className="admin-status-tag is-hadir">Hadir</span>
+                         : t.rsvp?.[0]?.status === 'tidak'
+                         ? <span className="admin-status-tag is-tidak">Berhalangan</span>
+                         : <span className="admin-status-tag is-belum">Belum konfirmasi</span>}
+
                     </td>
-                    <td className="py-2 pr-4">{t.rsvp?.[0]?.jumlah_orang || '-'}</td>
+
                        <td className="py-2 pr-4 text-gray-500 max-w-[240px]">{t.ucapan?.[0]?.pesan || t.rsvp?.[0]?.ucapan || '-'}</td>
 
                     <td className="py-2 text-right">
@@ -392,7 +394,7 @@ export default function Admin() {
                   </tr>
                 ))}
                 {!tamu.length && (
-                  <tr><td colSpan={6} className="py-8 text-center text-gray-400">Belum ada tamu. Import CSV dulu.</td></tr>
+                  <tr><td colSpan={5} className="py-8 text-center text-gray-400">Belum ada tamu. Import CSV dulu.</td></tr>
                 )}
               </tbody>
             </table>

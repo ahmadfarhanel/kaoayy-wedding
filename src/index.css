@@ -502,13 +502,19 @@ body.is-opened::after {
 
 /* Mobile-first art direction */
 .admin-table-scroll { max-height: 68vh; overflow-y: auto; }
+.admin-rsvp-table tbody tr { background: rgba(255,255,255,.7); }
+.admin-rsvp-table tbody tr:hover { background: #fff8fa; }
+.admin-status-tag { display: inline-flex; align-items: center; white-space: nowrap; padding: .3rem .55rem; border-radius: 999px; font-size: .68rem; font-weight: 700; }
+.admin-status-tag.is-hadir { color: #28633f; background: #e4f3e8; }
+.admin-status-tag.is-tidak { color: #8b3f45; background: #f8e2e4; }
+.admin-status-tag.is-belum { color: #806f74; background: #f2ecee; }
 @media (max-width: 767px) {
   .admin-table-scroll { max-height: 70vh; overflow-y: auto; }
   .admin-rsvp-table thead { display: none; }
   .admin-rsvp-table, .admin-rsvp-table tbody, .admin-rsvp-table tr, .admin-rsvp-table td { display: block; width: 100%; }
-  .admin-rsvp-table tr { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .35rem .75rem; margin-bottom: .45rem; padding: .65rem .75rem; border: 1px solid #efdee2; border-radius: .75rem; background: linear-gradient(135deg,#fff,#fff9fa); box-shadow: 0 3px 10px rgba(74,20,38,.05); }
+  .admin-rsvp-table tr { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .35rem .75rem; margin-bottom: .55rem; padding: .85rem .9rem; border: 1px solid rgba(173,125,120,.24); border-radius: 1rem; background: linear-gradient(145deg,#fff,#fff8fa); box-shadow: 0 6px 18px rgba(74,20,38,.07),inset 0 1px white; }
   .admin-rsvp-table td { min-width: 0; padding: 0; font-size: .74rem; white-space: normal; }
-  .admin-rsvp-table td:nth-child(2), .admin-rsvp-table td:nth-child(5) { display: none; }
+  .admin-rsvp-table td:nth-child(2), .admin-rsvp-table td:nth-child(4) { display: none; }
   .admin-rsvp-table td:nth-child(1) { grid-column: 1; grid-row: 1; color: #671a31; font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
   .admin-rsvp-table td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; white-space: nowrap; }
   .admin-rsvp-table td:nth-child(4) { grid-column: 1; grid-row: 2; color: #8b737a; font-size: .68rem; }

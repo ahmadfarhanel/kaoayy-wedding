@@ -172,30 +172,6 @@ function Ayah() {
   )
 }
 
-/* ================= KISAH CINTA / STORY ================= */
-function Story() {
-  const [show] = useState(false)
-
-  return (
-    <section className="editorial-story story-text-only section-pad">
-      <div className="story-copy">
-        <p className="section-kicker">Kisah kami</p>
-        <h2>{WEDDING.storyTitle}</h2>
-
-      </div>
-      <SectionIllustration variant="story" />
-      {show && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6" onClick={() => setShow(false)}>
-          <div className="max-w-md bg-white rounded-2xl p-8 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-display text-4xl font-medium text-center" style={{ color: 'var(--accent)' }}>{WEDDING.storyTitle}</h3>
-            {WEDDING.story.map((p, i) => <p key={i} className="mt-4 text-sm leading-relaxed opacity-80 text-justify">{p}</p>)}
-            <button onClick={() => setShow(false)} className="mt-6 w-full py-2 rounded-full bg-black/80 text-white text-sm">Tutup</button>
-          </div>
-        </div>
-      )}
-    </section>
-  )
-}
 
 /* ================= COUNTDOWN ================= */
 function CountdownSection() {
@@ -594,6 +570,7 @@ function WishSection({ guest, token }) {
   const [attendance, setAttendance] = useState({})
   const [sending, setSending] = useState(false)
   const sendingRef = useRef(false)
+  const lastSubmitRef = useRef(0)
   const [wishMsg, setWishMsg] = useState(null) // {ok,text}
 
   const wishesScrollRef = useRef(null)
@@ -642,6 +619,11 @@ function WishSection({ guest, token }) {
     if (!nm || !msg) return
 
     if (sendingRef.current) return
+    if (Date.now() - lastSubmitRef.current < 30000) {
+      setWishMsg({ ok: false, text: 'Tunggu 30 detik sebelum mengirim ucapan berikutnya.' })
+      return
+    }
+    lastSubmitRef.current = Date.now()
     sendingRef.current = true
     const supabase = await getSupabase()
     if (supabase) {
@@ -667,17 +649,7 @@ function WishSection({ guest, token }) {
           : [insertedWish, ...current].slice(0, 50))
         window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
 
-        if (hadir) {
-          setAttendance((current) => {
-            const next = { ...current, [nm.toLowerCase()]: hadir }
-            window.localStorage.setItem('wedding-attendance', JSON.stringify(next))
-            return next
-          })
-          if (token) {
-            const r = await supabase.from('rsvp').insert({ nama: nm, status: hadir, jumlah_orang: 1, ucapan: msg, guest_token: token })
-            if (r.error) throw r.error
-          }
-        }
+        if (hadir) setAttendance((current) => ({ ...current, [nm.toLowerCase()]: hadir }))
 
         setWishMsg({ ok: true, text: 'Ucapan terkirim dan langsung tampil. Terima kasih 🙏' })
       } catch (err) {
