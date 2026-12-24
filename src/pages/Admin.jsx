@@ -14,6 +14,13 @@ import AdminGate from '../components/AdminGate.jsx'
 const btnCls = 'px-4 py-2 rounded-lg text-white font-medium text-sm transition-colors'
 
 // Convert a guest name into a URL slug: "Budi Santoso" -> "budi-santoso"
+function normalizePhone(value) {
+  const digits = String(value || '').replace(/[^0-9]/g, '')
+  if (digits.startsWith('0')) return `62${digits.slice(1)}`
+  if (digits.startsWith('8')) return `62${digits}`
+  return digits
+}
+
 function slugify(s) {
   return String(s)
     .toLowerCase()
@@ -118,7 +125,7 @@ export default function Admin() {
     const base = token
     let suffix = 2
     while (used.has(token)) token = `${base}-${suffix++}`
-    const { error } = await supabase.from('tamu').insert({ nama, wa: manualPhone.replace(/[^0-9]/g, ''), token })
+    const { error } = await supabase.from('tamu').insert({ nama, wa: normalizePhone(manualPhone), token })
     if (error) return setMsg('Error menambah tamu: ' + error.message)
     setManualName('')
     setManualPhone('')
@@ -129,7 +136,7 @@ export default function Admin() {
   const shareGuest = (guest) => {
     const link = makeLink(guest.token)
     const message = `Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth.\n${guest.nama},\n\nDengan memohon Rahmat dan Ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i dalam acara pernikahan kami.\n\nUndangan Digital:\n${link}\n\nAtas kehadiran dan doa restunya kami ucapkan terima kasih.\n\nWassalamu’alaikum Warahmatullahi Wabarakatuh.`
-    const phone = String(guest.wa || '').replace(/[^0-9]/g, '')
+    const phone = normalizePhone(guest.wa)
     if (!phone) return setMsg(`Nomor WhatsApp ${guest.nama} belum diisi.`)
     window.location.assign(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`)
   }
