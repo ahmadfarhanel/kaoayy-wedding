@@ -252,6 +252,8 @@ body.is-opened::after {
 .memory-progress { display: flex; justify-content: center; gap: 7px; margin-top: 1.4rem; }
 .memory-progress button { width: 24px; height: 2px; background: rgba(255,255,255,.24); transition: .4s; }
 .memory-progress button.active { width: 55px; background: #dfc28b; }
+.memory-description { max-width: 720px; margin: 2.5rem auto 0; text-align: left; color: #422832; }
+.memory-description p { margin-top: .85rem; font: 400 .92rem/1.8 'DM Sans',sans-serif; }
 .thank-you-page { position: relative; isolation: isolate; display: grid; place-items: center; overflow: hidden; padding: 4rem 1.5rem; background: var(--deep); }
 .thank-you-photo, .thank-you-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .thank-you-photo { z-index: -3; object-fit: cover; object-position: center; animation: coverZoom 15s ease-out both; }

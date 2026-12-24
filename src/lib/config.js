@@ -30,9 +30,28 @@ export const WEDDING = {
     'Setelah istikharah dan mendapat restu keluarga, kami memantapkan langkah menuju pernikahan, berharap membangun keluarga yang sakinah, mawaddah, warahmah.',
   ],
   memoryCaptions: [
-    'Awal dari cerita kami',
-    'Tumbuh dalam satu perjalanan',
-    'Menuju selamanya bersama',
+    'Ketika takdir mempertemukan kita',
+    'Tumbuh bersama.',
+    '“Melalui setiap doa”',
+    '“Awal dari selamanya”',
+  ],
+  memoryDescription: [
+    {
+      title: 'Ketika takdir mempertemukan kita',
+      text: 'Kami tidak memulai dengan cerita yang sempurna. Semuanya berawal dari sebuah perkenalan. Dua orang asing yang dikenalkan oleh sebuah niat baik, tanpa pernah menyangka bahwa pertemuan sederhana itu akan menjadi awal dari perjalanan yang mengubah hidup kami.\n\nKami datang dengan cerita yang berbeda. Membawa mimpi, harapan, juga luka yang belum sepenuhnya pulih. Saat itu, kami tidak sedang mencari kisah yang sempurna. Kami hanya belajar mengenal, memahami, dan memberi ruang bagi satu sama lain. Waktu mempertemukan kami dalam keadaan yang tidak sempurna. Namun justru di situlah kami belajar bahwa Allah tidak pernah mempertemukan dua insan tanpa alasan.',
+    },
+    {
+      title: 'Tumbuh bersama.',
+      text: 'Hari demi hari berlalu, dan tanpa kami sadari, yang awalnya hanya percakapan sederhana berubah menjadi kenyamanan. Kami menemukan seseorang yang tidak hanya mendengar cerita kami, tetapi juga memahami hal-hal yang tak selalu mampu kami ucapkan.\n\nPerlahan, rasa itu tumbuh. Bukan karena semuanya berjalan mudah, melainkan karena kami selalu menemukan alasan untuk tetap tinggal dan saling mengusahakan. Dari sanalah kami belajar bahwa cinta sejati bukan hanya tentang jatuh hati, tetapi tentang bertumbuh bersama.',
+    },
+    {
+      title: '“Melalui setiap doa”',
+      text: 'Perjalanan kami tidak selalu berjalan mulus. Ada masa-masa ketika kami harus belajar bersabar, mempercayai waktu, dan menyerahkan banyak hal kepada Allah.\n\nDi tengah berbagai keraguan dan rintangan, kami memilih untuk tidak menyerah. Kami menyimpan harapan dalam doa-doa yang diam-diam kami panjatkan, percaya bahwa apa yang ditakdirkan untuk bersama akan selalu menemukan jalannya.\n\nDan ternyata benar, Allah selalu mendengar doa yang diucapkan dengan sungguh-sungguh.',
+    },
+    {
+      title: '“Awal dari selamanya”',
+      text: 'Kini, dengan penuh rasa syukur, kami berdiri di hadapan keluarga dan orang-orang yang kami cintai untuk memulai babak baru dalam hidup kami.\n\nKami memilih untuk berjalan bersama, bukan hanya dalam hari-hari yang indah, tetapi juga dalam setiap tantangan yang akan datang. Saling menggenggam ketika bahagia, saling menguatkan ketika lelah, dan saling mengingatkan untuk selalu kembali kepada-Nya.\n\nKarena bagi kami, rumah bukanlah sebuah tempat. Rumah adalah seseorang yang dipilih oleh hati, untuk dicintai, diperjuangkan, dan dijadikan teman seumur hidup.\n\nDan hari ini, perjalanan itu dimulai.',
+    },
   ],
   courtesy: 'Demi kelancaran acara, mohon konfirmasi kehadiran dan menuju lokasi acara kami di bawah ini.',
   thankText: 'Terima kasih telah menjadi bagian dari perayaan kecil dan hangat kami. Kehadiran serta doa restu Anda menjadi kebahagiaan yang sangat berarti bagi kami.',

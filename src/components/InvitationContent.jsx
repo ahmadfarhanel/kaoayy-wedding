@@ -63,7 +63,8 @@ function Hero({ guest }) {
 function MemorySlideshow() {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
-  const memories = GALLERY_PHOTOS.slice(0, 3)
+  const memories = GALLERY_PHOTOS.slice(0, 4)
+
   const captions = WEDDING.memoryCaptions || ['Awal dari cerita kami', 'Tumbuh dalam satu perjalanan', 'Menuju selamanya bersama']
 
   useEffect(() => {
@@ -91,7 +92,13 @@ function MemorySlideshow() {
         <div className="memory-progress">
           {memories.map((_, i) => <button key={i} onClick={() => setIndex(i)} className={i === index ? 'active' : ''} aria-label={`Lihat kenangan ${i + 1}`} />)}
         </div>
+        {WEDDING.memoryDescription?.[index] && (
+          <div className="memory-description">
+            {WEDDING.memoryDescription[index].text.split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </div>
+        )}
         <SectionIllustration variant="memory" />
+
       </div>
     </section>
   )
