@@ -7,6 +7,9 @@ import { GALLERY_PHOTOS, GALLERY_THUMBS } from '../lib/gallery.js'
 import { getSupabase } from '../lib/lazySupabase.js'
 import timelineDrapery from '../assets/wedding-timeline-drapery-opt.webp'
 import openedInvitationCover from '../assets/invitation-composition-opt.webp'
+import bridePhoto from '../assets/preweed/DSC00917 (1).jpg'
+import groomPhoto from '../assets/preweed/DSC00921 (1).jpg'
+
 
 const LazyQRCode = lazy(() => import('qrcode.react').then(({ QRCodeSVG }) => ({ default: QRCodeSVG })))
 
@@ -112,17 +115,22 @@ function Couple() {
             <p>{WEDDING.coverQuote}</p>
             <span>Dalam perayaan yang hangat dan intim bersama orang-orang terkasih, kami mengundang Anda untuk hadir dan memberikan doa restu.</span>
           </div>
-          <div className="plaque-person">
-            <small>The Bride · Mempelai Wanita</small>
-            <h3>{WEDDING.brideFull}</h3>
-            <p>{WEDDING.brideDesc}</p>
+          <div className="plaque-people">
+            <div className="plaque-person">
+              <img className="plaque-person-photo" src={bridePhoto} alt="Rahayu, The Bride" loading="lazy" decoding="async" />
+              <small>The Bride · Mempelai Wanita</small>
+              <h3>{WEDDING.brideFull}</h3>
+              <p>{WEDDING.brideDesc}</p>
+            </div>
+            <div className="plaque-ampersand">&amp;</div>
+            <div className="plaque-person">
+              <img className="plaque-person-photo" src={groomPhoto} alt="Farhan, The Groom" loading="lazy" decoding="async" />
+              <small>The Groom · Mempelai Pria</small>
+              <h3>{WEDDING.groomFull}</h3>
+              <p>{WEDDING.groomDesc}</p>
+            </div>
           </div>
-          <div className="plaque-ampersand">&amp;</div>
-          <div className="plaque-person">
-            <small>The Groom · Mempelai Pria</small>
-            <h3>{WEDDING.groomFull}</h3>
-            <p>{WEDDING.groomDesc}</p>
-          </div>
+
           <div className="plaque-date">
             <span>Sabtu</span><strong>30</strong><span>Januari 2027</span>
           </div>
@@ -563,12 +571,15 @@ function Gift() {
 /* ================= UCAPAN & DOA ================= */
 const MAX_WISH_PER_GUEST = 2
 function WishSection({ guest, token }) {
+
   const [nama, setNama] = useState(guest || '')
   const [pesan, setPesan] = useState('')
   const [hadir, setHadir] = useState('')
   const [wishes, setWishes] = useState([])
   const [sending, setSending] = useState(false)
+  const sendingRef = useRef(false)
   const [wishMsg, setWishMsg] = useState(null) // {ok,text}
+
   const wishesScrollRef = useRef(null)
 
   useEffect(() => {
@@ -596,11 +607,14 @@ function WishSection({ guest, token }) {
     setWishMsg(null)
     if (!nm || !msg) return
 
+    if (sendingRef.current) return
+    sendingRef.current = true
     const supabase = await getSupabase()
     if (supabase) {
       setSending(true)
-      let optimisticId = null
+
       try {
+
         // anti-spam: batasi jumlah ucapan per nama
         const { count, error: cntErr } = await supabase
           .from('ucapan').select('id', { count: 'exact', head: true }).eq('nama', nm)
@@ -610,30 +624,27 @@ function WishSection({ guest, token }) {
           setSending(false)
           return
         }
-        optimisticId = `optimistic-${Date.now()}`
-        const optimisticWish = { id: optimisticId, nama: nm, pesan: msg, created_at: new Date().toISOString(), optimistic: true }
-        setWishes((current) => [optimisticWish, ...current].slice(0, 50))
-        window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
-
         const { data: insertedWish, error } = await supabase.from('ucapan').insert({ nama: nm, pesan: msg }).select('*').single()
         if (error) throw error
-        setWishes((current) => [
-          insertedWish,
-          ...current.filter((item) => item.id !== optimisticId && item.id !== insertedWish.id),
-        ].slice(0, 50))
-        optimisticId = null
+        setWishes((current) => current.some((item) => item.id === insertedWish.id)
+          ? current
+          : [insertedWish, ...current].slice(0, 50))
+        window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
+
         if (hadir && token) {
           const r = await supabase.from('rsvp').insert({ nama: nm, status: hadir, jumlah_orang: 1, ucapan: msg, guest_token: token })
           if (r.error) throw r.error
         }
         setWishMsg({ ok: true, text: 'Ucapan terkirim dan langsung tampil. Terima kasih 🙏' })
       } catch (err) {
-        if (optimisticId) setWishes((current) => current.filter((item) => item.id !== optimisticId))
         setWishMsg({ ok: false, text: 'Gagal mengirim: ' + err.message })
+
       }
       setSending(false)
     }
+    window.setTimeout(() => { sendingRef.current = false }, 1000)
     if (!supabase) {
+
       setWishes((w) => [{ nama: nm, pesan: msg, created_at: new Date().toISOString() }, ...w])
       window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
     }

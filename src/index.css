@@ -1783,7 +1783,9 @@ body.is-opened::after {
 .plaque-greeting p { color: #fff8f1; font: 600 .88rem/1.3 'DM Sans',sans-serif; }
 .plaque-greeting span { display: block; margin-top: .65rem; color: rgba(255,245,239,.72); font: 500 .7rem/1.65 'Cormorant Garamond',serif; }
 .plaque-greeting::after { content: ''; display: block; width: 48px; height: 1px; margin: 1.2rem auto 0; background: linear-gradient(90deg,transparent,#d6b47f,transparent); }
-.plaque-person { position: relative; z-index: 2; }
+.plaque-people { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: stretch; gap: 1rem; }
+.plaque-person { position: relative; z-index: 2; padding: 1rem .75rem; border: 1px solid rgba(226,199,152,.32); border-radius: 12px; background: rgba(255,248,241,.055); }
+.plaque-person-photo { display: block; width: min(100%, 260px); aspect-ratio: 4 / 5; object-fit: cover; object-position: center 35%; margin: 0 auto 1rem; padding: 4px; border: 1px solid rgba(226,199,152,.75); border-radius: 12px; background: rgba(255,248,241,.08); box-shadow: 0 8px 24px rgba(34,2,12,.28); }
 .plaque-person small { color: #ddb987; font: italic 600 .61rem/1 'Cormorant Garamond',serif; letter-spacing: .07em; }
 .plaque-person h3 {
   max-width: 310px;
@@ -1799,7 +1801,7 @@ body.is-opened::after {
   font: 500 clamp(.78rem,2.5vw,.88rem)/1.7 'DM Sans',sans-serif;
   letter-spacing: .005em;
 }
-.plaque-ampersand { position: relative; z-index: 2; margin: 1.35rem auto; color: #e3c899; font: 400 2.9rem/.8 'Parisienne',cursive; }
+.plaque-ampersand { position: relative; z-index: 2; margin: .25rem auto; color: #e3c899; font: 400 2.9rem/.8 'Parisienne',cursive; }
 .plaque-date {
   position: relative;
   z-index: 2;
