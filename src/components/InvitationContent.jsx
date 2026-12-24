@@ -772,14 +772,6 @@ function Icon({ name }) {
 
 function BottomNav() {
   const [active, setActive] = useState('#beranda')
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const footer = document.querySelector('footer')
-    if (!footer) return undefined
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '0px 0px -10% 0px' })
-    observer.observe(footer)
-    return () => observer.disconnect()
-  }, [])
   useEffect(() => {
     const sections = NAV_ITEMS.map(([hash]) => document.querySelector(hash)).filter(Boolean)
 
@@ -791,7 +783,7 @@ function BottomNav() {
     return () => observer.disconnect()
   }, [])
   return (
-    <nav className={`nav-glass fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full px-2 py-2 transition-opacity ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+    <nav className="nav-glass fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full px-2 py-2">
 
       {NAV_ITEMS.map(([h, name], i) => (
         <a key={i} href={h} aria-current={active === h ? 'page' : undefined}
