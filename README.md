@@ -46,6 +46,13 @@ create table if not exists public.rsvp (
   created_at timestamptz default now()
 );
 
+-- pengaturan panel admin
+create table if not exists public.pengaturan (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz default now()
+);
+
 -- tabel ucapan & doa (tamu menulis di halaman undangan)
 create table if not exists public.ucapan (
   id bigint generated always as identity primary key,
@@ -63,6 +70,7 @@ alter table public.ucapan add column if not exists status text;
 alter table public.tamu enable row level security;
 alter table public.rsvp enable row level security;
 alter table public.ucapan enable row level security;
+alter table public.pengaturan enable row level security;
 
 create policy "anon read tamu" on public.tamu for select to anon using (true);
 create policy "anon insert rsvp" on public.rsvp for insert to anon with check (true);
@@ -79,6 +87,9 @@ create policy "auth read rsvp" on public.rsvp for select to authenticated using 
 create policy "auth delete rsvp" on public.rsvp for delete to authenticated using (true);
 create policy "auth read ucapan" on public.ucapan for select to authenticated using (true);
 create policy "auth delete ucapan" on public.ucapan for delete to authenticated using (true);
+create policy "auth read pengaturan" on public.pengaturan for select to authenticated using (true);
+create policy "auth insert pengaturan" on public.pengaturan for insert to authenticated with check (true);
+create policy "auth update pengaturan" on public.pengaturan for update to authenticated using (true) with check (true);
 ```
 
 3. Isi `.env` (copy dari `.env.example`):

@@ -38,11 +38,14 @@ export default function Admin() {
   const [loading, setLoading] = useState(false)
   const [manualName, setManualName] = useState('')
   const [manualPhone, setManualPhone] = useState('')
+  const [waTemplate, setWaTemplate] = useState('Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth.\n{nama},\n\nDengan memohon Rahmat dan Ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i dalam acara pernikahan kami.\n\nUndangan Digital:\n{link}\n\nAtas kehadiran dan doa restunya kami ucapkan terima kasih.\n\nWassalamu’alaikum Warahmatullahi Wabarakatuh.')
+  const [savingTemplate, setSavingTemplate] = useState(false)
   const [msg, setMsg] = useState('')
   const [session, setSession] = useState(null)
   const [authChecked, setAuthChecked] = useState(false)
   const [gatePassed, setGatePassed] = useState(() => sessionStorage.getItem('adminGatePassed') === '1')
   const [activeTab, setActiveTab] = useState('rsvp')
+  const [guestSearch, setGuestSearch] = useState('')
 
   // Check admin session from Supabase Auth
   useEffect(() => {
@@ -66,6 +69,8 @@ export default function Admin() {
   const load = useCallback(async () => {
     if (!supabase) return setMsg('⚠️ Supabase belum dikonfigurasi. Baca langkah setup di README.')
     if (!session) return // not logged in
+    const { data: settings } = await supabase.from('pengaturan').select('value').eq('key', 'wa_template').maybeSingle()
+    if (settings?.value) setWaTemplate(settings.value)
     const { data: tamuData, error: e1 } = await supabase.from('tamu').select('*').order('created_at', { ascending: false })
     if (e1) { setMsg('Error tamu: ' + e1.message); return }
     // rsvp is optional — if it fails, still show guests without status joins
@@ -135,10 +140,17 @@ export default function Admin() {
 
   const shareGuest = (guest) => {
     const link = makeLink(guest.token)
-    const message = `Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth.\n${guest.nama},\n\nDengan memohon Rahmat dan Ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i dalam acara pernikahan kami.\n\nUndangan Digital:\n${link}\n\nAtas kehadiran dan doa restunya kami ucapkan terima kasih.\n\nWassalamu’alaikum Warahmatullahi Wabarakatuh.`
+    const message = waTemplate.replaceAll('{nama}', guest.nama).replaceAll('{link}', link)
     const phone = normalizePhone(guest.wa)
     if (!phone) return setMsg(`Nomor WhatsApp ${guest.nama} belum diisi.`)
     window.location.assign(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`)
+  }
+
+  const saveTemplate = async () => {
+    setSavingTemplate(true)
+    const { error } = await supabase.from('pengaturan').upsert({ key: 'wa_template', value: waTemplate }, { onConflict: 'key' })
+    setSavingTemplate(false)
+    setMsg(error ? 'Gagal menyimpan template: ' + error.message : 'Template WhatsApp tersimpan permanen.')
   }
 
   const exportLinks = () => {
@@ -254,6 +266,7 @@ export default function Admin() {
   const tidakList = attendanceList.filter((item) => item.status === 'tidak')
   const confirmedNames = new Set(attendanceList.map((item) => item.nama.toLowerCase()))
   const belumList = tamu.filter((t) => !confirmedNames.has(t.nama?.trim().toLowerCase()))
+  const filteredTamu = tamu.filter((t) => `${t.nama} ${t.wa || ''}`.toLowerCase().includes(guestSearch.toLowerCase()))
 
   return (
     <div className="min-h-screen bg-pink-50 p-6 font-sans">
@@ -291,7 +304,11 @@ export default function Admin() {
 
 
         {activeTab === 'admin' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
-          <h2 className="font-semibold mb-3">Data Admin · Import Daftar Tamu (Bulk)</h2>
+          <h2 className="font-semibold mb-3">Template WhatsApp</h2>
+          <p className="mb-2 text-xs text-gray-500">Gunakan <code>{'{nama}'}</code> untuk nama tamu dan <code>{'{link}'}</code> untuk link undangan personal.</p>
+          <textarea value={waTemplate} onChange={(event) => setWaTemplate(event.target.value)} rows={10} className="mb-2 w-full rounded-lg border p-3 text-sm leading-relaxed" />
+          <button type="button" onClick={saveTemplate} disabled={savingTemplate} className="mb-6 rounded-lg bg-pink-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{savingTemplate ? 'Menyimpan…' : 'Simpan Template'}</button>
+          <h2 className="font-semibold mb-3">Tambah Tamu & Import CSV</h2>
           <form onSubmit={addManualGuest} className="mb-4 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
             <input value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder="Nama tamu" className="rounded-lg border px-3 py-2 text-sm" />
             <input value={manualPhone} onChange={(event) => setManualPhone(event.target.value)} placeholder="Nomor WhatsApp" className="rounded-lg border px-3 py-2 text-sm" />
@@ -322,8 +339,9 @@ export default function Admin() {
 
         {activeTab === 'admin' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-3">
-            <h2 className="font-semibold">2. Daftar Tamu & RSVP ({tamu.length})</h2>
-            <div className="flex gap-2">
+             <div><h2 className="font-semibold">2. Daftar Tamu & RSVP ({filteredTamu.length})</h2><input value={guestSearch} onChange={(event) => setGuestSearch(event.target.value)} placeholder="Cari nama atau nomor WhatsApp…" className="mt-2 w-full rounded-lg border px-3 py-2 text-xs" /></div>
+             <div className="flex gap-2">
+
               <button onClick={exportLinks} className={`${btnCls} bg-pink-600 hover:bg-pink-700`}>Export Link</button>
               <button onClick={exportRsvp} className={`${btnCls} bg-green-600 hover:bg-green-700`}>Export RSVP</button>
               {tamu.length > 0 && (
@@ -332,7 +350,7 @@ export default function Admin() {
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="admin-rsvp-table w-full text-sm">
               <thead>
                 <tr className="text-left text-gray-400 border-b">
                   <th className="py-2 pr-4">Nama</th>
@@ -344,7 +362,8 @@ export default function Admin() {
                 </tr>
               </thead>
               <tbody>
-                {tamu.map((t, i) => (
+                 {filteredTamu.map((t, i) => (
+
                   <tr key={t.id || i} className="border-b border-gray-100 align-top">
                     <td className="py-2 pr-4 font-medium">{t.nama}</td>
                     <td className="py-2 pr-4 text-gray-500">{t.wa || '-'}</td>
