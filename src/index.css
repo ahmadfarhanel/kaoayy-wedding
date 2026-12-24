@@ -210,11 +210,11 @@ body.is-opened::after {
 .gallery-actions { display: flex; justify-content: center; margin-top: 1.15rem; }
 .gallery-view-all { padding: .68rem 1.45rem; border: 1px solid rgba(103,26,49,.35); border-radius: 999px; color: #671a31; background: rgba(255,255,255,.72); font: 600 .66rem 'DM Sans',sans-serif; letter-spacing: .12em; text-transform: uppercase; transition: background .25s,color .25s,transform .25s,box-shadow .25s; }
 .gallery-view-all:hover { color: white; background: #671a31; transform: translateY(-1px); box-shadow: 0 10px 24px rgba(103,26,49,.22); }
-.gallery-grid-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(24,7,13,.82); }
-.gallery-grid-modal { display: flex; flex-direction: column; width: min(920px,100%); max-height: 88vh; overflow: hidden; border: 1px solid rgba(178,138,74,.45); border-radius: 16px; background: #fff9fa; box-shadow: 0 32px 80px rgba(0,0,0,.45); }
+.gallery-grid-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); background: rgba(24,7,13,.82); }
+.gallery-grid-modal { display: flex; flex-direction: column; width: min(920px,100%); max-height: min(88vh,calc(100dvh - 2rem)); margin-top: env(safe-area-inset-top); overflow: hidden; border: 1px solid rgba(178,138,74,.45); border-radius: 16px; background: #fff9fa; box-shadow: 0 32px 80px rgba(0,0,0,.45); }
 .gallery-grid-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.35rem; border-bottom: 1px solid rgba(103,26,49,.12); background: #fffcfc; }
 .gallery-grid-header h3 { margin-top: .15rem; color: #671a31; font: 500 clamp(1.5rem,4vw,2rem)/1.1 'Cormorant Garamond',serif; }
-.gallery-modal-close { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(103,26,49,.2); border-radius: 50%; color: #671a31; background: #fff; font: 300 1.65rem/1 'Cormorant Garamond',serif; transition: background .2s,color .2s; }
+.gallery-modal-close { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgba(103,26,49,.2); border-radius: 50%; color: #671a31; background: #fff; font: 300 1.65rem/1 'Cormorant Garamond',serif; transition: background .2s,color .2s; }
 .gallery-modal-close:hover { color: white; background: #671a31; }
 .gallery-grid-body { display: grid; grid-template-columns: repeat(auto-fill,minmax(108px,1fr)); gap: .55rem; padding: 1rem 1.15rem 1.35rem; overflow-y: auto; }
 .gallery-grid-tile { position: relative; aspect-ratio: 2/3; overflow: hidden; border: 2px solid transparent; border-radius: 8px; background: #ead9de; transition: transform .2s,border-color .2s,box-shadow .2s; }
