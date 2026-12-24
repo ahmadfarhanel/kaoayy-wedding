@@ -30,3 +30,4 @@ dist-ssr
 
 # Raw high-res source photos (optimized WebP copies are committed instead)
 src/assets/preweed/
+src/assets/cover/cover.jpg

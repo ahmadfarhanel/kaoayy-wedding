@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import Music from '../components/Music.jsx'
+import { playWeddingMusic } from '../lib/musicController.js'
 import { WEDDING } from '../lib/config.js'
 import useGuest from '../lib/useGuest.js'
-import closedInvitationCover from '../assets/invitation-closed-cover-opt.webp'
+import closedInvitationCover from '../assets/cover/cover-opt.webp'
 
 const loadInvitation = () => import('../components/InvitationContent.jsx')
 const LazyInvitation = lazy(loadInvitation)
@@ -55,7 +56,7 @@ function Splash({ onOpen, guest }) {
   const openEnvelope = () => {
     if (opening) return
     loadInvitation()
-    window.dispatchEvent(new Event('wedding:play-music'))
+    playWeddingMusic()
     setOpening(true)
     window.setTimeout(onOpen, 850)
   }
