@@ -71,7 +71,7 @@ function MemorySlideshow() {
 
   useEffect(() => {
     if (paused) return
-    const id = window.setInterval(() => setIndex((current) => (current + 1) % memories.length), 4500)
+    const id = window.setInterval(() => setIndex((current) => (current + 1) % memories.length), 7000)
     return () => window.clearInterval(id)
   }, [paused, memories.length])
 
@@ -712,7 +712,9 @@ function WishSection({ guest, token }) {
                   <span className="wish-avatar">{w.nama?.trim()?.[0]?.toUpperCase() || '?'}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-3"><p className="font-semibold text-[var(--accent)]">{w.nama}</p>{w.created_at && <time className="text-[10px] opacity-40">{new Date(w.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</time>}</div>
+                    {w.status && <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wider text-[var(--gold)]">{w.status === 'hadir' ? 'InsyaAllah hadir' : 'Berhalangan hadir'}</span>}
                     <p className="mt-2 text-sm leading-6 opacity-75 break-words">“{w.pesan}”</p>
+
                   </div>
                 </div>
               ))}

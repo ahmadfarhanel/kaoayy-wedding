@@ -347,7 +347,7 @@ body.is-opened::after {
 .wish-avatar { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--accent); font: 500 1.05rem 'Cormorant Garamond',serif; }
 .empty-wishes { min-height: 280px; display: grid; place-content: center; gap: .7rem; text-align: center; color: var(--ink); opacity: .4; font: italic 1rem/1.6 'Cormorant Garamond',serif; }
 .empty-wishes span { color: var(--gold); font-size: 2rem; }
-.nav-glass { background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid rgba(169,138,59,.28); backdrop-filter: blur(18px); box-shadow: 0 14px 40px rgba(42,20,24,.18); }
+.nav-glass { position: fixed !important; right: auto !important; bottom: 1rem !important; left: 50% !important; z-index: 9999 !important; visibility: visible !important; opacity: 1 !important; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid rgba(169,138,59,.28); backdrop-filter: blur(18px); box-shadow: 0 14px 40px rgba(42,20,24,.18); }
 .nav-item { position: relative; }
 .nav-item.is-active { color: white; background: var(--accent); opacity: 1; transform: translateY(-3px); box-shadow: 0 7px 16px rgba(114,47,55,.25); }
 .modal-backdrop { backdrop-filter: blur(12px); }
