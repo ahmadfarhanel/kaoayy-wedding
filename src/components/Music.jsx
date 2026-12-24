@@ -7,6 +7,7 @@ function youtubeId(url = '') {
 
 export default function Music() {
   const [playing, setPlaying] = useState(false)
+  const [activated, setActivated] = useState(false)
   const audioRef = useRef(null)
   const frameRef = useRef(null)
   const videoId = youtubeId(WEDDING.musicUrl)
@@ -16,27 +17,39 @@ export default function Music() {
   }
 
   useEffect(() => {
-    if (!WEDDING.musicUrl || videoId) return
-    audioRef.current = new Audio(WEDDING.musicUrl)
-    audioRef.current.loop = true
-    audioRef.current.volume = 0.55
+    if (!WEDDING.musicUrl || videoId || !activated) return undefined
+    if (!audioRef.current) {
+      audioRef.current = new Audio(WEDDING.musicUrl)
+      audioRef.current.loop = true
+      audioRef.current.volume = 0.55
+    }
     audioRef.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
     return () => audioRef.current?.pause()
-  }, [videoId])
+  }, [videoId, activated])
 
   useEffect(() => {
     const startMusic = () => {
-      if (videoId) frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*')
+      if (!activated) {
+        setActivated(true)
+        setPlaying(true)
+        return
+      }
+      if (videoId) youtubeCommand('playVideo')
       else audioRef.current?.play().catch(() => setPlaying(false))
       setPlaying(true)
     }
     window.addEventListener('wedding:play-music', startMusic)
     return () => window.removeEventListener('wedding:play-music', startMusic)
-  }, [videoId])
+  }, [videoId, activated])
 
   if (!WEDDING.musicUrl) return null
 
   const toggle = () => {
+    if (!activated) {
+      setActivated(true)
+      setPlaying(true)
+      return
+    }
     if (videoId) {
       youtubeCommand(playing ? 'pauseVideo' : 'playVideo')
       setPlaying((value) => !value)
@@ -53,11 +66,11 @@ export default function Music() {
 
   return (
     <>
-      {videoId && (
+      {videoId && activated && (
         <iframe
           ref={frameRef}
-          title="A Thousand Years — Christina Perri"
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=0&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
+          title={WEDDING.musicTitle || 'Musik Undangan'}
+          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&controls=0&enablejsapi=1&playsinline=1`}
           allow="autoplay; encrypted-media"
           className="fixed w-px h-px -left-10 bottom-0 opacity-0 pointer-events-none"
         />

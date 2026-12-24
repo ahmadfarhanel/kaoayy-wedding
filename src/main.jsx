@@ -7,6 +7,7 @@ import LazyAdmin from './components/LazyAdmin.jsx'
 import { WEDDING, THEMES } from './lib/config.js'
 
 const t = THEMES[WEDDING.theme] || THEMES.pink
+const PrintInvitation = React.lazy(() => import('./pages/PrintInvitation.jsx'))
 document.documentElement.style.setProperty('--accent', t.accent)
 document.documentElement.style.setProperty('--accent-soft', t.accentSoft)
 document.documentElement.style.setProperty('--gold', t.gold)
@@ -24,6 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/admin" element={<LazyAdmin />} />
+        <Route path="/print" element={<React.Suspense fallback={null}><PrintInvitation /></React.Suspense>} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>

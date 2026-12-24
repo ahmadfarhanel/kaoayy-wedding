@@ -27,3 +27,6 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Raw high-res source photos (optimized WebP copies are committed instead)
+src/assets/preweed/

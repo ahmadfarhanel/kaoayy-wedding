@@ -1,7 +1,7 @@
 // ===== Wedding data: EDIT HERE =====
-import imgA from '../assets/galeri1-optimized.jpg'
-import imgB from '../assets/galeri2-optimized.jpg'
-import imgC from '../assets/galeri3-optimized.jpg'
+
+
+import heroPhoto from '../assets/preweed-optimized/prewed-01.webp'
 
 export const WEDDING = {
   shortName: 'Rahayu & Farhan',
@@ -13,11 +13,7 @@ export const WEDDING = {
   musicUrl: 'https://www.youtube.com/watch?v=rtOvBOTyX00',
   musicTitle: 'A Thousand Years · Christina Perri',
   coverQuote: 'Assalamu\u0027alaikum Wr. Wb',
-  gallery: [
-    imgA, imgB, imgC,
-    imgC, imgB, imgA,
-  ], // 6 foto: carousel 1 = A,B,C · carousel 2 = C,B,A
-  heroPhoto: imgC, // portrait photo used in hero/couple section
+  heroPhoto, // portrait photo used in closing/thank-you section
   quote: 'The best love is the kind that awakens the soul and makes us reach for more, that plants a fire in our hearts and brings peace to our minds.',
   bismillah: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
   assalamualaikum: 'Assalamualaikum Warahmatullahi Wabarakatuh',

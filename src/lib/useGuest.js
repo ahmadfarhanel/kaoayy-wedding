@@ -13,23 +13,29 @@ function formatGuestName(value = '') {
 }
 
 // Resolve token + guest name from URL ?to=...
-// name = from DB via token when found, otherwise use a readable title-cased slug.
-// Returns: { guest, token, loading }
+// Render immediately with the formatted slug; silently refine from DB in background.
 export default function useGuest() {
   const token = new URLSearchParams(window.location.search).get('to') || ''
   const [guest, setGuest] = useState(() => formatGuestName(token))
-  const [loading, setLoading] = useState(Boolean(token))
 
   useEffect(() => {
-    if (!token) return setLoading(false)
-    ;(async () => {
-      const supabase = await getSupabase()
-      if (!supabase) return setLoading(false)
-      const { data } = await supabase.from('tamu').select('nama').eq('token', token).maybeSingle()
-      if (data?.nama) setGuest(data.nama)
-      setLoading(false)
-    })()
+    if (!token) return undefined
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      try {
+        const supabase = await getSupabase()
+        if (!supabase || cancelled) return
+        const { data } = await supabase.from('tamu').select('nama').eq('token', token).maybeSingle()
+        if (!cancelled && data?.nama) setGuest(data.nama)
+      } catch {
+        // Keep formatted guest slug if DB lookup fails offline/slow
+      }
+    }, 300)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
   }, [token])
 
-  return { guest, token, loading }
+  return { guest, token, loading: false }
 }
