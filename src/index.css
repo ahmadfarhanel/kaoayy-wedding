@@ -247,7 +247,9 @@ body.is-opened::after {
 .memory-stage figcaption { position: absolute; z-index: 2; left: clamp(1.2rem,5vw,3.5rem); right: clamp(1.2rem,5vw,3.5rem); bottom: clamp(1.2rem,5vw,3rem); display: flex; align-items: center; gap: 1rem; text-align: left; }
 .memory-stage figcaption span { color: #dfc28b; font: 500 .72rem 'DM Sans',sans-serif; letter-spacing: .2em; }
 .memory-stage figcaption p { font: italic 500 clamp(1.6rem,4vw,2.7rem) 'Cormorant Garamond',serif; }
-.memory-arrow { position: absolute; z-index: 3; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.32); border-radius: 50%; color: white; background: rgba(30,10,15,.28); backdrop-filter: blur(8px); font-size: 1.8rem; transition: .25s; }
+.memory-arrow { position: absolute; z-index: 3; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; padding: 0 0 3px; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; color: white; background: rgba(30,10,15,.6); backdrop-filter: blur(8px); font: 400 2rem/1 Arial,sans-serif; transition: .25s; }
+.memory-arrow.is-prev { left: 1rem; }
+.memory-arrow.is-next { right: 1rem; }
 .memory-arrow:hover { color: var(--deep); background: #e6ce9e; }
 .memory-progress { display: flex; justify-content: center; gap: 7px; margin-top: 1.4rem; }
 .memory-progress button { width: 24px; height: 2px; background: rgba(255,255,255,.24); transition: .4s; }
@@ -491,6 +493,9 @@ body.is-opened::after {
 
 /* Mobile-first art direction */
 @media (max-width: 767px) {
+  * { -webkit-tap-highlight-color: transparent; }
+  .memory-stage, .gift-editorial-card, .couple-ornate-plaque { backdrop-filter: none; }
+  .memory-description { padding-inline: 1rem; }
   body { font-size: 15px; }
   .section-pad { padding: 4.5rem 1.15rem; }
   .section-title { font-size: 3.2rem; }

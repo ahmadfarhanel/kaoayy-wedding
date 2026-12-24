@@ -7,8 +7,8 @@ import { GALLERY_PHOTOS, GALLERY_THUMBS } from '../lib/gallery.js'
 import { getSupabase } from '../lib/lazySupabase.js'
 import timelineDrapery from '../assets/wedding-timeline-drapery-opt.webp'
 import openedInvitationCover from '../assets/invitation-composition-opt.webp'
-import bridePhoto from '../assets/preweed/DSC00917 (1).jpg'
-import groomPhoto from '../assets/preweed/DSC00921 (1).jpg'
+import bridePhoto from '../assets/bride-photo-opt.webp'
+import groomPhoto from '../assets/groom-photo-opt.webp'
 
 
 const LazyQRCode = lazy(() => import('qrcode.react').then(({ QRCodeSVG }) => ({ default: QRCodeSVG })))
@@ -24,7 +24,8 @@ export default function Invitation({ guest, token }) {
       <main className="invitation-main">
         {[
           <Hero key="h" guest={guest} />, <Couple key="c" />, <Ayah key="a" />,
-          <Story key="s" />, <MemorySlideshow key="ms" />, <CountdownSection key="t" />, <Events key="e" />,
+          <MemorySlideshow key="ms" />, <CountdownSection key="t" />, <Events key="e" />,
+
           <Gallery key="g" />, <MapsSection key="m" />, <Gift key="gf" />, <WishSection key="w" guest={guest} token={token} />, <Closing key="cl" />,
         ].map((el, i) => <Reveal key={i} delay={i * 0.05}>{el}</Reveal>)}
       </main>
@@ -65,6 +66,7 @@ function MemorySlideshow() {
   const [paused, setPaused] = useState(false)
   const memories = GALLERY_PHOTOS.slice(0, 4)
 
+
   const captions = WEDDING.memoryCaptions || ['Awal dari cerita kami', 'Tumbuh dalam satu perjalanan', 'Menuju selamanya bersama']
 
   useEffect(() => {
@@ -79,15 +81,17 @@ function MemorySlideshow() {
       <div className="section-inner">
         <div className="text-center mb-10">
           <p className="section-kicker text-[#dfc28b]">Jejak kenangan</p>
-          <h2 className="font-display text-5xl md:text-6xl mt-3">Kenangan Kami</h2>
+          <h2 className="font-display text-5xl md:text-6xl mt-3">Kisah Cinta Kami</h2>
+
         </div>
         <div className="memory-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
             <figure key={index} className="slide-enter">
               <img src={memories[index]} alt={captions[index]} loading="lazy" decoding="async" />
               <figcaption><p>{captions[index]}</p></figcaption>
             </figure>
-          <button onClick={() => move(-1)} className="memory-arrow left-4" aria-label="Kenangan sebelumnya">‹</button>
-          <button onClick={() => move(1)} className="memory-arrow right-4" aria-label="Kenangan berikutnya">›</button>
+          <button type="button" onClick={() => { setPaused(true); move(-1) }} className="memory-arrow is-prev" aria-label="Kenangan sebelumnya">‹</button>
+          <button type="button" onClick={() => { setPaused(true); move(1) }} className="memory-arrow is-next" aria-label="Kenangan berikutnya">›</button>
+
         </div>
         <div className="memory-progress">
           {memories.map((_, i) => <button key={i} onClick={() => setIndex(i)} className={i === index ? 'active' : ''} aria-label={`Lihat kenangan ${i + 1}`} />)}
@@ -168,15 +172,14 @@ function Ayah() {
 
 /* ================= KISAH CINTA / STORY ================= */
 function Story() {
-  const [show, setShow] = useState(false)
+  const [show] = useState(false)
+
   return (
     <section className="editorial-story story-text-only section-pad">
       <div className="story-copy">
         <p className="section-kicker">Kisah kami</p>
         <h2>{WEDDING.storyTitle}</h2>
-        <p>Setiap kisah cinta itu indah, tetapi kisah kami adalah favorit kami.</p>
-        <button onClick={() => setShow(true)}
-          className="editorial-link mt-7">Baca kisah kami <span>→</span></button>
+
       </div>
       <SectionIllustration variant="story" />
       {show && (
@@ -537,7 +540,7 @@ function Gallery() {
 
 /* ================= LOVE GIFT ================= */
 function Gift() {
-  const [open, setOpen] = useState(false)
+
   const [copied, setCopied] = useState(null)
   const copyGift = async (value, index) => {
     await navigator.clipboard.writeText(value)
@@ -556,18 +559,20 @@ function Gift() {
             <p className="text-xs tracking-[0.2em] uppercase text-[var(--gold)]">Transfer</p>
             <p className="mt-1 font-semibold" style={{ color: 'var(--accent)' }}>{WEDDING.shortName}</p>
           </div>
-          <button onClick={() => setOpen((v) => !v)} className="gift-open">{open ? 'Tutup' : 'Lihat Detail'}</button>
+
         </div>
-        {open && (
-          <div className="mt-4 text-left space-y-2 border-t pt-4" style={{ borderColor: 'var(--accent-soft)' }}>
-            {WEDDING.giftRegistry.map((g, i) => (
+        <div className="mt-4 text-left space-y-2 border-t pt-4" style={{ borderColor: 'var(--accent-soft)' }}>
+          {WEDDING.giftRegistry.map((g, i) => {
+            const accountNumber = g.value.split(' ')[0]
+            return (
               <div key={i} className="gift-row">
                 <div><p className="text-xs opacity-60">{g.title}</p><p className="text-sm font-medium mt-1">{g.value}</p></div>
-                <button type="button" onClick={() => copyGift(g.value, i)} className="copy-button">{copied === i ? 'Tersalin ✓' : 'Salin'}</button>
+                <button type="button" onClick={() => copyGift(accountNumber, i)} className="copy-button">{copied === i ? 'Tersalin ✓' : 'Salin nomor'}</button>
               </div>
-            ))}
-          </div>
-        )}
+            )
+          })}
+        </div>
+
       </div>
       <SectionIllustration variant="gift" />
       </div>
@@ -767,8 +772,17 @@ function Icon({ name }) {
 
 function BottomNav() {
   const [active, setActive] = useState('#beranda')
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const footer = document.querySelector('footer')
+    if (!footer) return undefined
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '0px 0px -10% 0px' })
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => {
     const sections = NAV_ITEMS.map(([hash]) => document.querySelector(hash)).filter(Boolean)
+
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
       if (visible) setActive(`#${visible.target.id}`)
@@ -777,7 +791,8 @@ function BottomNav() {
     return () => observer.disconnect()
   }, [])
   return (
-    <nav className="nav-glass fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full px-2 py-2">
+    <nav className={`nav-glass fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full px-2 py-2 transition-opacity ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+
       {NAV_ITEMS.map(([h, name], i) => (
         <a key={i} href={h} aria-current={active === h ? 'page' : undefined}
           onClick={() => setActive(h)}
