@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
 import Petals from './Petals.jsx'
 import Reveal from './Reveal.jsx'
 import SectionIllustration from './SectionIllustration.jsx'
@@ -128,14 +130,14 @@ function Couple() {
           </div>
           <div className="plaque-people">
             <div className="plaque-person">
-              <img className="plaque-person-photo" src={bridePhoto} alt="Rahayu, The Bride" loading="lazy" decoding="async" />
+              <img className="plaque-person-photo" src={bridePhoto} alt="Rahayu, The Bride" width="1100" height="1650" loading="lazy" decoding="async" />
               <small>The Bride · Mempelai Wanita</small>
               <h3>{WEDDING.brideFull}</h3>
               <p>{WEDDING.brideDesc}</p>
             </div>
             <div className="plaque-ampersand">&amp;</div>
             <div className="plaque-person">
-              <img className="plaque-person-photo" src={groomPhoto} alt="Farhan, The Groom" loading="lazy" decoding="async" />
+              <img className="plaque-person-photo" src={groomPhoto} alt="Farhan, The Groom" width="1100" height="1650" loading="lazy" decoding="async" />
               <small>The Groom · Mempelai Pria</small>
               <h3>{WEDDING.groomFull}</h3>
               <p>{WEDDING.groomDesc}</p>
@@ -289,8 +291,7 @@ function Events() {
             <path d="M8 75h344M22 75V58l24-13 24 13v17M34 75V61h24v14M82 75V42l32-22 32 22v33M96 75V48h36v27M104 48V36h20v12M160 75V55h40v20M166 55l14-13 14 13M216 75V47h52v28M222 47l20-18 20 18M232 75V57h20v18M280 75V60l25-15 25 15v15M289 75V62h32v13" />
             <path d="M4 82c45-7 82 8 124 0s77 7 118 0 72 5 110 0" />
           </svg>
-          <p>{WEDDING.location}</p>
-          <span>{WEDDING.address}</span>
+
         </div>
       </div>
     </section>
@@ -588,6 +589,9 @@ function WishSection({ guest, token }) {
   const [pesan, setPesan] = useState('')
   const [hadir, setHadir] = useState('')
   const [wishes, setWishes] = useState([])
+  const [hasMoreWishes, setHasMoreWishes] = useState(true)
+  const [loadingMoreWishes, setLoadingMoreWishes] = useState(false)
+  const [attendance, setAttendance] = useState({})
   const [sending, setSending] = useState(false)
   const sendingRef = useRef(false)
   const [wishMsg, setWishMsg] = useState(null) // {ok,text}
@@ -601,8 +605,13 @@ function WishSection({ guest, token }) {
     getSupabase().then((client) => {
       if (!client || cancelled) return
       supabase = client
-      supabase.from('ucapan').select('*').order('created_at', { ascending: false }).limit(50)
-        .then(({ data, error }) => { if (!cancelled && !error && data) setWishes(data) })
+      supabase.from('ucapan').select('*').order('created_at', { ascending: false }).range(0, 9)
+        .then(({ data, error }) => {
+          if (cancelled || error || !data) return
+          setWishes(data)
+          setHasMoreWishes(data.length === 10)
+        })
+
       channel = supabase.channel('ucapan-live')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ucapan' }, ({ new: wish }) => {
           setWishes((current) => current.some((item) => item.id === wish.id) ? current : [wish, ...current].slice(0, 50))
@@ -612,7 +621,20 @@ function WishSection({ guest, token }) {
     return () => { cancelled = true; if (supabase && channel) supabase.removeChannel(channel) }
   }, [])
 
+  const loadMoreWishes = async () => {
+    if (loadingMoreWishes || !hasMoreWishes) return
+    setLoadingMoreWishes(true)
+    const supabase = await getSupabase()
+    const { data, error } = await supabase.from('ucapan').select('*').order('created_at', { ascending: false }).range(wishes.length, wishes.length + 9)
+    if (!error && data) {
+      setWishes((current) => [...current, ...data.filter((item) => !current.some((existing) => existing.id === item.id))])
+      setHasMoreWishes(data.length === 10)
+    }
+    setLoadingMoreWishes(false)
+  }
+
   const send = async (e) => {
+
     e.preventDefault()
     const nm = nama.trim().slice(0, 60)
     const msg = pesan.trim().slice(0, 300)
@@ -636,17 +658,27 @@ function WishSection({ guest, token }) {
           setSending(false)
           return
         }
-        const { data: insertedWish, error } = await supabase.from('ucapan').insert({ nama: nm, pesan: msg }).select('*').single()
+        let insertWish = await supabase.from('ucapan').insert({ nama: nm, pesan: msg, status: hadir || null }).select('*').single()
+        if (insertWish.error?.code === '42703') insertWish = await supabase.from('ucapan').insert({ nama: nm, pesan: msg }).select('*').single()
+        const { data: insertedWish, error } = insertWish
         if (error) throw error
         setWishes((current) => current.some((item) => item.id === insertedWish.id)
           ? current
           : [insertedWish, ...current].slice(0, 50))
         window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
 
-        if (hadir && token) {
-          const r = await supabase.from('rsvp').insert({ nama: nm, status: hadir, jumlah_orang: 1, ucapan: msg, guest_token: token })
-          if (r.error) throw r.error
+        if (hadir) {
+          setAttendance((current) => {
+            const next = { ...current, [nm.toLowerCase()]: hadir }
+            window.localStorage.setItem('wedding-attendance', JSON.stringify(next))
+            return next
+          })
+          if (token) {
+            const r = await supabase.from('rsvp').insert({ nama: nm, status: hadir, jumlah_orang: 1, ucapan: msg, guest_token: token })
+            if (r.error) throw r.error
+          }
         }
+
         setWishMsg({ ok: true, text: 'Ucapan terkirim dan langsung tampil. Terima kasih 🙏' })
       } catch (err) {
         setWishMsg({ ok: false, text: 'Gagal mengirim: ' + err.message })
@@ -704,22 +736,25 @@ function WishSection({ guest, token }) {
             {wishMsg && <p className={`wish-alert alert-enter ${wishMsg.ok ? 'success' : 'error'}`}>{wishMsg.text}</p>}
           </form>
 
-          <div className="guestbook-wishes">
-            <div className="wishes-heading"><div><p className="font-display text-2xl text-[var(--accent)]">Doa dari Tamu</p><p className="text-xs opacity-45 mt-1">Diperbarui secara langsung</p></div><span className="live-badge"><i /> Live</span></div>
+           <div className="guestbook-wishes">
+             <div className="wishes-heading"><div><p className="font-display text-2xl text-[var(--accent)]">Doa dari Tamu</p><p className="text-xs opacity-45 mt-1">Diperbarui secara langsung</p></div><span className="live-badge"><i /> Live</span></div>
+
             <div ref={wishesScrollRef} className="wishes-scroll">
               {wishes.map((w, i) => (
                 <div key={w.id || i} className="wish-card wish-enter p-5 text-left flex gap-3">
                   <span className="wish-avatar">{w.nama?.trim()?.[0]?.toUpperCase() || '?'}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-3"><p className="font-semibold text-[var(--accent)]">{w.nama}</p>{w.created_at && <time className="text-[10px] opacity-40">{new Date(w.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</time>}</div>
-                    {w.status && <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wider text-[var(--gold)]">{w.status === 'hadir' ? 'InsyaAllah hadir' : 'Berhalangan hadir'}</span>}
+                    {(w.status || attendance[w.nama?.trim().toLowerCase()]) && <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wider text-[var(--gold)]">{(w.status || attendance[w.nama.trim().toLowerCase()]) === 'hadir' ? 'InsyaAllah hadir' : 'Berhalangan hadir'}</span>}
                     <p className="mt-2 text-sm leading-6 opacity-75 break-words">“{w.pesan}”</p>
 
                   </div>
                 </div>
               ))}
-              {wishes.length === 0 && <div className="empty-wishes"><span>♡</span><p>Belum ada ucapan.<br />Jadilah yang pertama memberikan doa.</p></div>}
-            </div>
+               {wishes.length === 0 && <div className="empty-wishes"><span>♡</span><p>Belum ada ucapan.<br />Jadilah yang pertama memberikan doa.</p></div>}
+               {hasMoreWishes && wishes.length > 0 && <button type="button" onClick={loadMoreWishes} className="load-more-wishes">{loadingMoreWishes ? 'Memuat…' : 'Lihat ucapan sebelumnya'}</button>}
+             </div>
+
           </div>
         </div>
         <SectionIllustration variant="wishes" />
@@ -784,9 +819,8 @@ function BottomNav() {
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
   }, [])
-  return (
+  const nav = (
     <nav className="nav-glass fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full px-2 py-2">
-
       {NAV_ITEMS.map(([h, name], i) => (
         <a key={i} href={h} aria-current={active === h ? 'page' : undefined}
           onClick={() => setActive(h)}
@@ -796,4 +830,6 @@ function BottomNav() {
       ))}
     </nav>
   )
+  return typeof document === 'undefined' ? nav : createPortal(nav, document.body)
+
 }

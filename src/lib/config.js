@@ -68,10 +68,8 @@ export const WEDDING = {
   // lock links so they don't change even when opened from localhost/admin.
   publicUrl: '',
   schedule: [
-    { time: '07.00', title: 'Penyambutan Tamu Calon Pengantin Pria' },
-    { time: '08.00', title: 'Prosesi Akad Nikah' },
-    { time: '10.00', title: 'Kirab Pengantin' },
-    { time: '11.00', title: 'Sesi Foto Bersama' },
+    { time: '08.00', title: 'Akad Nikah' },
+    { time: '11.00 – 13.00', title: 'Ramah Tamah' },
   ],
 }
 

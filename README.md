@@ -51,8 +51,12 @@ create table if not exists public.ucapan (
   id bigint generated always as identity primary key,
   nama text,
   pesan text,
+  status text,
   created_at timestamptz default now()
 );
+
+-- Untuk project yang sudah memiliki tabel ucapan
+alter table public.ucapan add column if not exists status text;
 
 -- izinkan anon (tanpa login) membaca nama tamu & menambah RSVP.
 -- Tamu buka undangan (perlu baca nama dari token) & isi konfirmasi tanpa login.

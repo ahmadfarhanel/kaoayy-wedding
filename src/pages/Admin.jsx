@@ -26,11 +26,14 @@ function slugify(s) {
 
 export default function Admin() {
   const [tamu, setTamu] = useState([])
+  const [allUcapan, setAllUcapan] = useState([])
+  const [allRsvp, setAllRsvp] = useState([])
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState('')
   const [session, setSession] = useState(null)
   const [authChecked, setAuthChecked] = useState(false)
   const [gatePassed, setGatePassed] = useState(() => sessionStorage.getItem('adminGatePassed') === '1')
+  const [activeTab, setActiveTab] = useState('rsvp')
 
   // Check admin session from Supabase Auth
   useEffect(() => {
@@ -57,12 +60,18 @@ export default function Admin() {
     const { data: tamuData, error: e1 } = await supabase.from('tamu').select('*').order('created_at', { ascending: false })
     if (e1) { setMsg('Error tamu: ' + e1.message); return }
     // rsvp is optional — if it fails, still show guests without status joins
-    const { data: rsvpData, error: e2 } = await supabase.from('rsvp').select('*')
+    const { data: rsvpData, error: e2 } = await supabase.from('rsvp').select('*').order('created_at', { ascending: false })
     if (e2) { setMsg('Catatan: Relasi RSVP tidak bisa dimuat (' + e2.message + '). Daftar tamu tetap ditampilkan.') }
+    else setAllRsvp(rsvpData || [])
+    const { data: ucapanData, error: e3 } = await supabase.from('ucapan').select('*').order('created_at', { ascending: false })
+    if (e3) setMsg('Catatan: Ucapan tidak bisa dimuat (' + e3.message + ').')
+    else setAllUcapan(ucapanData || [])
     const joined = (tamuData || []).map((t) => ({
       ...t,
-      rsvp: rsvpData?.filter((r) => r.guest_token === t.token) || [],
+      rsvp: rsvpData?.filter((r) => r.guest_token === t.token || (r.nama && t.nama && r.nama.trim().toLowerCase() === t.nama.trim().toLowerCase())) || [],
+      ucapan: ucapanData?.filter((w) => w.nama?.trim().toLowerCase() === t.nama?.trim().toLowerCase()) || [],
     }))
+
     setTamu(joined)
   }, [session])
   useEffect(() => { load() }, [load])
@@ -121,6 +130,25 @@ export default function Admin() {
   }
 
   // Delete a single guest + its related rsvp (so no orphaned data remains)
+  const deleteUcapan = async (wish) => {
+    if (!window.confirm(`Hapus ucapan dari ${wish.nama || 'tamu'}?`)) return
+    const { error } = await supabase.from('ucapan').delete().eq('id', wish.id)
+    if (error) return setMsg('Error menghapus ucapan: ' + error.message)
+    setAllUcapan((current) => current.filter((item) => item.id !== wish.id))
+    setTamu((current) => current.map((t) => ({ ...t, ucapan: t.ucapan?.filter((item) => item.id !== wish.id) || [] })))
+  }
+
+  const deleteRsvp = async (t) => {
+    const row = t.rsvp?.[0]
+    if (!row || !window.confirm(`Hapus RSVP dan ucapan dari ${t.nama}?`)) return
+    const { error } = await supabase.from('rsvp').delete().eq('id', row.id)
+    if (error) return setMsg('Error menghapus RSVP: ' + error.message)
+    const { error: wishError } = await supabase.from('ucapan').delete().eq('nama', t.nama)
+    if (wishError) return setMsg('RSVP terhapus, tetapi ucapan gagal dihapus: ' + wishError.message)
+    setMsg(`Ucapan dan RSVP ${t.nama} dihapus.`)
+    load()
+  }
+
   const deleteTamu = async (t) => {
     if (!window.confirm(`Hapus undangan "${t.nama}"? RSVP terkait ikut dihapus.`)) return
     setMsg('')
@@ -178,6 +206,20 @@ export default function Admin() {
     return <Login onAuthed={() => { supabase.auth.getSession().then(({ data }) => setSession(data.session)) }} />
   }
 
+  const normalizeStatus = (value) => {
+    const status = String(value || '').toLowerCase()
+    if (status.includes('tidak') || status.includes('berhalangan')) return 'tidak'
+    if (status.includes('hadir')) return 'hadir'
+    return ''
+  }
+  const attendanceList = [...allRsvp, ...allUcapan]
+    .map((item) => ({ nama: item.nama?.trim() || 'Tamu', status: normalizeStatus(item.status), jumlah_orang: item.jumlah_orang || 1 }))
+    .filter((item) => item.status)
+  const hadirList = attendanceList.filter((item) => item.status === 'hadir')
+  const tidakList = attendanceList.filter((item) => item.status === 'tidak')
+  const confirmedNames = new Set(attendanceList.map((item) => item.nama.toLowerCase()))
+  const belumList = tamu.filter((t) => !confirmedNames.has(t.nama?.trim().toLowerCase()))
+
   return (
     <div className="min-h-screen bg-pink-50 p-6 font-sans">
       <div className="max-w-4xl mx-auto">
@@ -190,8 +232,31 @@ export default function Admin() {
         </div>
         <p className="text-sm text-gray-500 mb-6">Upload daftar tamu (CSV) → link undangan pribadi otomatis dibuat per tamu → pantau & export status RSVP.</p>
 
-        <div className="bg-white rounded-2xl shadow p-6 mb-6">
-          <h2 className="font-semibold mb-3">1. Import Daftar Tamu (Bulk)</h2>
+        <div className="flex gap-2 rounded-2xl bg-white p-2 shadow-sm mb-6">
+          <button onClick={() => setActiveTab('rsvp')} className={`flex-1 rounded-xl px-4 py-3 text-sm font-semibold ${activeTab === 'rsvp' ? 'bg-pink-600 text-white' : 'text-gray-500 hover:bg-pink-50'}`}>Konfirmasi Kehadiran</button>
+          <button onClick={() => setActiveTab('admin')} className={`flex-1 rounded-xl px-4 py-3 text-sm font-semibold ${activeTab === 'admin' ? 'bg-pink-600 text-white' : 'text-gray-500 hover:bg-pink-50'}`}>Data Admin</button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6" style={{ display: activeTab === 'rsvp' ? 'grid' : 'none' }}>
+          <div className="rounded-2xl bg-white p-5 shadow-sm border border-green-100"><p className="text-xs uppercase tracking-wider text-green-600">Akan hadir</p><strong className="mt-1 block text-3xl text-green-700">{hadirList.length}</strong><p className="text-xs text-gray-400 mt-1">tamu terkonfirmasi</p></div>
+          <div className="rounded-2xl bg-white p-5 shadow-sm border border-red-100"><p className="text-xs uppercase tracking-wider text-red-500">Berhalangan</p><strong className="mt-1 block text-3xl text-red-600">{tidakList.length}</strong><p className="text-xs text-gray-400 mt-1">tamu tidak hadir</p></div>
+          <div className="rounded-2xl bg-white p-5 shadow-sm border border-gray-100"><p className="text-xs uppercase tracking-wider text-gray-500">Belum konfirmasi</p><strong className="mt-1 block text-3xl text-gray-700">{belumList.length}</strong><p className="text-xs text-gray-400 mt-1">menunggu RSVP</p></div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6" style={{ display: activeTab === 'rsvp' ? 'grid' : 'none' }}>
+          {[['Akan hadir', hadirList, 'green'], ['Berhalangan hadir', tidakList, 'red']].map(([title, list, color]) => (
+            <div key={title} className="rounded-2xl bg-white p-5 shadow-sm border border-gray-100">
+              <h2 className={`font-semibold ${color === 'green' ? 'text-green-700' : 'text-red-700'} mb-3`}>{title} <span className="text-sm font-normal text-gray-400">({list.length})</span></h2>
+              <div className="max-h-52 overflow-y-auto space-y-2">
+                {list.length ? list.map((t) => <div key={t.id} className="flex justify-between gap-3 rounded-xl bg-gray-50 px-3 py-2 text-sm"><span className="font-medium text-gray-700">{t.nama}</span><span className="text-xs text-gray-400">{t.jumlah_orang || 1} orang</span></div>) : <p className="text-sm text-gray-400">Belum ada data.</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+
+
+        {activeTab === 'admin' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
+          <h2 className="font-semibold mb-3">Data Admin · Import Daftar Tamu (Bulk)</h2>
           <p className="text-xs text-gray-500 mb-3">
             Format CSV: kolom <b>nama</b> dan <b>no_wa</b> (contoh: <code>Budi,08123456789</code>). Tiap baris = satu tamu.
           </p>
@@ -203,11 +268,18 @@ export default function Admin() {
             onClick={() => downloadCsv([{ nama: 'Contoh Budi', no_wa: '08123456789' }], 'contoh-tamu.csv')}
             className="ml-3 text-pink-600 text-xs underline"
           >download contoh CSV</button>
-        </div>
+        </div>}
+
+        {activeTab === 'rsvp' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
+          <h2 className="font-semibold mb-3">Semua Ucapan ({allUcapan.length})</h2>
+          <div className="max-h-80 overflow-y-auto space-y-2">
+            {allUcapan.length ? allUcapan.map((w) => <div key={w.id} className="rounded-xl bg-gray-50 p-3"><div className="flex justify-between gap-2"><strong className="text-sm text-pink-700">{w.nama || 'Tamu'}</strong><span className="text-xs text-gray-400">{w.status === 'hadir' ? '✓ Hadir' : w.status === 'tidak' ? '× Berhalangan' : ''}</span></div><p className="mt-1 text-sm text-gray-600 break-words">{w.pesan}</p><button type="button" onClick={() => deleteUcapan(w)} className="mt-2 text-xs font-medium text-red-500">Hapus ucapan</button></div>) : <p className="text-sm text-gray-400">Belum ada ucapan.</p>}
+          </div>
+        </div>}
 
         {msg && <div className="bg-pink-100 border border-pink-300 text-pink-800 rounded-lg p-3 text-sm mb-6">{msg}</div>}
 
-        <div className="bg-white rounded-2xl shadow p-6 mb-6">
+        {activeTab === 'admin' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-3">
             <h2 className="font-semibold">2. Daftar Tamu & RSVP ({tamu.length})</h2>
             <div className="flex gap-2">
@@ -243,13 +315,16 @@ export default function Admin() {
                         : <span className="text-gray-400">Belum</span>}
                     </td>
                     <td className="py-2 pr-4">{t.rsvp?.[0]?.jumlah_orang || '-'}</td>
-                    <td className="py-2 pr-4 text-gray-500 max-w-[200px] truncate">{t.rsvp?.[0]?.ucapan || '-'}</td>
+                       <td className="py-2 pr-4 text-gray-500 max-w-[240px]">{t.ucapan?.[0]?.pesan || t.rsvp?.[0]?.ucapan || '-'}</td>
+
                     <td className="py-2 text-right">
                       <button
                         onClick={() => deleteTamu(t)}
                         className="text-red-500 hover:text-red-700 text-xs font-medium px-2 py-1"
                         title="Hapus undangan ini"
-                      >🗑 Hapus</button>
+                       >🗑 Hapus</button>
+                       {t.rsvp?.[0] && <button onClick={() => deleteRsvp(t)} className="ml-2 text-orange-600 hover:text-orange-800 text-xs font-medium px-2 py-1" title="Hapus RSVP dan ucapan">Hapus RSVP</button>}
+
                     </td>
                   </tr>
                 ))}
@@ -259,11 +334,11 @@ export default function Admin() {
               </tbody>
             </table>
           </div>
-        </div>
+        </div>}
 
-        <p className="text-xs text-gray-400">
+        {activeTab === 'rsvp' && <p className="text-xs text-gray-400">
           🔗 Cara share link pribadi: buka "Export Link" (CSV), lalu kirim tiap baris: <code>nama</code> → <code>{makeLink('TOKEN')}</code>. Atau share URL website + <code>?to=TOKEN</code>.
-        </p>
+        </p>}
       </div>
     </div>
   )
