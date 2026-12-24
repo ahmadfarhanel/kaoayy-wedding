@@ -266,7 +266,7 @@ export default function Admin() {
   const tidakList = attendanceList.filter((item) => item.status === 'tidak')
   const confirmedNames = new Set(attendanceList.map((item) => item.nama.toLowerCase()))
   const belumList = tamu.filter((t) => !confirmedNames.has(t.nama?.trim().toLowerCase()))
-  const filteredTamu = tamu.filter((t) => `${t.nama} ${t.wa || ''}`.toLowerCase().includes(guestSearch.toLowerCase()))
+  const filteredTamu = tamu.filter((t) => `${t.nama} ${t.wa || ''} ${t.rsvp?.[0]?.status || ''} ${t.ucapan?.map((wish) => wish.pesan).join(' ') || ''}`.toLowerCase().includes(guestSearch.toLowerCase().trim()))
 
   return (
     <div className="min-h-screen bg-pink-50 p-6 font-sans">
@@ -339,7 +339,7 @@ export default function Admin() {
 
         {activeTab === 'admin' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-3">
-             <div><h2 className="font-semibold">2. Daftar Tamu & RSVP ({filteredTamu.length})</h2><input value={guestSearch} onChange={(event) => setGuestSearch(event.target.value)} placeholder="Cari nama atau nomor WhatsApp…" className="mt-2 w-full rounded-lg border px-3 py-2 text-xs" /></div>
+             <div className="w-full sm:w-auto"><h2 className="font-semibold">Daftar Tamu ({filteredTamu.length} dari {tamu.length})</h2><p className="mt-1 text-xs text-gray-500">Cari nama, nomor WhatsApp, status kehadiran, atau ucapan.</p><input value={guestSearch} onChange={(event) => setGuestSearch(event.target.value)} placeholder="Cari tamu…" className="mt-2 w-full rounded-lg border border-pink-100 bg-pink-50/50 px-3 py-2.5 text-sm outline-none focus:border-pink-400 sm:w-72" /></div>
              <div className="flex gap-2">
 
               <button onClick={exportLinks} className={`${btnCls} bg-pink-600 hover:bg-pink-700`}>Export Link</button>
@@ -349,8 +349,9 @@ export default function Admin() {
               )}
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="admin-rsvp-table w-full text-sm">
+           <div className={`${filteredTamu.length > 20 ? 'admin-table-scroll' : ''} overflow-x-auto`}>
+             <table className="admin-rsvp-table w-full text-sm">
+
               <thead>
                 <tr className="text-left text-gray-400 border-b">
                   <th className="py-2 pr-4">Nama</th>
