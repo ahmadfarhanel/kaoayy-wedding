@@ -19,7 +19,11 @@ export const WEDDING = {
   assalamualaikum: 'Assalamualaikum Warahmatullahi Wabarakatuh',
   opening: 'Dalam suasana hangat dan intim, kami mengundang Anda untuk menjadi bagian dari perayaan pernikahan kami:',
   openingFirst: 'Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta\u0027ala, insyaAllah kami akan menyelenggarakan acara:',
-  ayah: { text: 'Dan segala sesuatu Kami ciptakan berpasang-pasangan agar kamu mengingat (kebesaran Allah).', ref: 'QS. Adh-Dhariyat: 49' },
+  ayah: {
+    arabic: 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ',
+    text: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.',
+    ref: 'QS. Ar-Rum: 21',
+  },
   groomFull: 'Ahmad Farhan El Ramdhani S.Kom',
   brideFull: 'Rahayu Siti Karmila S.M',
   groomDesc: 'Putra terakhir dari Alm. Bapak Mustopa Romdon dan Almh. Ibu Luli Patlia',
@@ -54,7 +58,7 @@ export const WEDDING = {
     },
   ],
   courtesy: 'Demi kelancaran acara, mohon konfirmasi kehadiran dan menuju lokasi acara kami di bawah ini.',
-  thankText: 'Terima kasih telah menjadi bagian dari perayaan kecil dan hangat kami. Kehadiran serta doa restu Anda menjadi kebahagiaan yang sangat berarti bagi kami.',
+  thankText: 'Terima kasih atas kehadiran dan doa restu kalian di hari bahagia kami. Kami ucapkan terima kasih.',
   closingAku: 'Wassalamualaikum Warahmatullahi Wabarakatuh',
   hamdalah: 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَۙ',
   // Google Calendar "Save The Date" link.

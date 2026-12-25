@@ -25,8 +25,8 @@ export default function Invitation({ guest, token }) {
       <Petals />
       <main className="invitation-main">
         {[
-          <Hero key="h" guest={guest} />, <Couple key="c" />, <Ayah key="a" />,
-          <MemorySlideshow key="ms" />, <CountdownSection key="t" />, <Events key="e" />,
+          <Hero key="h" guest={guest} />, <Ayah key="a" />, <Couple key="c" />,
+          <MemorySlideshow key="ms" />, <Events key="e" />, <CountdownSection key="t" />,
 
           <Gallery key="g" />, <MapsSection key="m" />, <Gift key="gf" />, <WishSection key="w" guest={guest} token={token} />, <Closing key="cl" />,
         ].map((el, i) => <Reveal key={i} delay={i * 0.05}>{el}</Reveal>)}
@@ -54,9 +54,9 @@ function Hero({ guest }) {
           <strong>{weddingDate.getFullYear()}</strong>
         </div>
         <div className="composition-monogram"><span>R</span><i>&amp;</i><span>F</span></div>
-        <div className="opened-hero-guest"><span>Dengan penuh sukacita mengundang</span><strong>{guest || 'Tamu Undangan'}</strong></div>
+        {guest && <div className="opened-hero-guest"><strong>{guest}</strong></div>}
       </div>
-      <a href="#mempelai" className="opened-scroll-cue">Lihat undangan <span>↓</span></a>
+      <a href="#ayat" className="opened-scroll-cue">Lihat undangan <span>↓</span></a>
       <SectionIllustration variant="welcome" className="hero-section-illustration" />
     </section>
   )
@@ -144,12 +144,8 @@ function Couple() {
             </div>
           </div>
 
-          <div className="plaque-date">
-            <span>Sabtu</span><strong>30</strong><span>Januari 2027</span>
-          </div>
         </article>
 
-        <p className="couple-plaque-note">Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
         <SectionIllustration variant="couple" />
       </div>
     </section>
@@ -159,14 +155,19 @@ function Couple() {
 /* ================= AYAT ================= */
 function Ayah() {
   return (
-    <section className="editorial-ayah">
-      <span className="ayah-mark">“</span>
-      <div><p className="section-kicker">Janji yang suci</p><blockquote>{WEDDING.ayah.text}</blockquote><cite>{WEDDING.ayah.ref}</cite></div>
+    <section id="ayat" className="editorial-ayah">
+      <header className="ayah-intro">
+        <p className="section-kicker">QS. Ar-Rum · Ayat 21</p>
+        <h2>Tentang Cinta dan Ketenangan</h2>
+        <p className="ayah-lead">Di antara sekian banyak tanda kebesaran-Nya, Allah mempertemukan dua hati untuk saling menenangkan dan menyayangi:</p>
+      </header>
       <div className="ayah-arabic-wrap">
         <span aria-hidden="true">❦</span>
-        <p className="ayah-arabic">وَمِنْ كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ</p>
+        <p className="ayah-arabic">{WEDDING.ayah.arabic}</p>
         <span aria-hidden="true">❦</span>
       </div>
+      <span className="ayah-mark">“</span>
+      <div><blockquote>{WEDDING.ayah.text}</blockquote><cite>{WEDDING.ayah.ref}</cite></div>
       <SectionIllustration variant="vow" />
     </section>
   )
@@ -226,7 +227,6 @@ function CountdownSection() {
               </span>
             ))}
           </div>
-          <p className="calendar-full-date">{fmtDate(WEDDING.date)}</p>
         </div>
         <SectionIllustration variant="countdown" />
       </div>
