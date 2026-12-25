@@ -1782,24 +1782,24 @@ body.is-opened::after {
   margin: 2.4rem auto 0;
   padding: 3.5rem 1.5rem 2.4rem;
   overflow: hidden;
-  color: #fff5ef;
-  border: 2px solid #c6a06f;
+  color: #3d222b;
+  border: 2px solid #cfa974;
   border-radius: 29% 13% 27% 11% / 8% 17% 7% 18%;
   background:
-    radial-gradient(circle at 50% 5%,rgba(255,255,255,.1),transparent 27%),
-    linear-gradient(155deg,#7d203b 0%,#5c1028 52%,#731a35 100%);
+    radial-gradient(circle at 50% 5%,rgba(255,255,255,.92),transparent 36%),
+    linear-gradient(155deg,#fffcf8 0%,#faf0e4 55%,#f2e2cf 100%);
   box-shadow:
-    inset 2px 2px 4px rgba(255,255,255,.12),
-    inset -4px -4px 8px rgba(45,3,17,.28),
-    0 5px 0 #4a0c20,
-    0 17px 31px rgba(71,13,34,.23);
+    inset 2px 2px 4px rgba(255,255,255,.85),
+    inset -4px -4px 8px rgba(184,138,77,.14),
+    0 5px 0 #d5b88d,
+    0 17px 31px rgba(93,48,59,.14);
 }
 .couple-ornate-plaque::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: 8px;
-  border: 1px solid rgba(238,212,171,.62);
+  border: 1px solid rgba(184,138,77,.48);
   border-radius: 28% 12% 26% 10% / 7% 16% 6% 17%;
   pointer-events: none;
 }
@@ -1809,36 +1809,36 @@ body.is-opened::after {
   top: 1rem;
   left: 50%;
   transform: translateX(-50%);
-  color: #e2c798;
+  color: #9b6f38;
   font: 600 .58rem/1 'Cormorant Garamond',serif;
   letter-spacing: .25em;
 }
-.plaque-flourish { position: absolute; z-index: 2; top: 1.1rem; color: #d6b47f; font-size: 1.4rem; opacity: .75; }
+.plaque-flourish { position: absolute; z-index: 2; top: 1.1rem; color: #b88a4d; font-size: 1.4rem; opacity: .75; }
 .plaque-flourish-left { left: 1.7rem; transform: rotate(-32deg); }
 .plaque-flourish-right { right: 1.7rem; transform: rotate(32deg) scaleX(-1); }
-.plaque-greeting { position: relative; z-index: 2; max-width: 320px; margin: 0 auto 2rem; }
-.plaque-greeting p { color: #fffaf4; font: 700 1rem/1.4 'DM Sans',sans-serif; }
-.plaque-greeting span { display: block; margin-top: .7rem; color: rgba(255,248,242,.92); font: 400 clamp(.82rem,3vw,.92rem)/1.65 'DM Sans',sans-serif; }
-.plaque-greeting::after { content: ''; display: block; width: 48px; height: 1px; margin: 1.2rem auto 0; background: linear-gradient(90deg,transparent,#d6b47f,transparent); }
+.plaque-greeting { position: relative; z-index: 2; max-width: 310px; margin: 0 auto 2rem; }
+.plaque-greeting p { color: #5b182e; font: 700 1rem/1.4 'DM Sans',sans-serif; }
+.plaque-greeting span { display: block; margin-top: .7rem; color: #5a3a44; font: 400 clamp(.82rem,3vw,.92rem)/1.65 'DM Sans',sans-serif; }
+.plaque-greeting::after { content: ''; display: block; width: 48px; height: 1px; margin: 1.2rem auto 0; background: linear-gradient(90deg,transparent,#b88a4d,transparent); }
 .plaque-people { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: stretch; gap: 1rem; }
-.plaque-person { position: relative; z-index: 2; padding: 1.15rem .9rem; border: 1px solid rgba(226,199,152,.32); border-radius: 12px; background: rgba(255,248,241,.055); }
-.plaque-person-photo { display: block; width: min(100%, 260px); aspect-ratio: 4 / 5; object-fit: cover; object-position: center 35%; margin: 0 auto 1rem; padding: 4px; border: 1px solid rgba(226,199,152,.75); border-radius: 12px; background: rgba(255,248,241,.08); box-shadow: 0 8px 24px rgba(34,2,12,.28); }
-.plaque-person small { color: #edd0a3; font: 600 .74rem/1.2 'DM Sans',sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.plaque-person { position: relative; z-index: 2; padding: 1.15rem .9rem; border: 1px solid rgba(184,138,77,.35); border-radius: 12px; background: rgba(255,255,255,.68); }
+.plaque-person-photo { display: block; width: min(100%, 260px); aspect-ratio: 4 / 5; object-fit: cover; object-position: center 35%; margin: 0 auto 1rem; padding: 4px; border: 1px solid rgba(184,138,77,.72); border-radius: 12px; background: #fffdf9; box-shadow: 0 8px 24px rgba(78,36,46,.14); }
+.plaque-person small { color: #9b6f38; font: 600 .74rem/1.2 'DM Sans',sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .plaque-person h3 {
   max-width: 310px;
   margin: .55rem auto 0;
-  color: #fff9f3;
+  color: #5b182e;
   font: 600 clamp(1.55rem,6.5vw,2rem)/1.15 'Cormorant Garamond',serif;
-  text-shadow: 0 2px 3px rgba(34,2,12,.35);
+  text-shadow: none;
 }
 .plaque-person p {
   max-width: 310px;
   margin: .75rem auto 0;
-  color: rgba(255,250,245,.95);
+  color: #4b2d37;
   font: 400 clamp(.82rem,3vw,.92rem)/1.65 'DM Sans',sans-serif;
   letter-spacing: 0;
 }
-.plaque-ampersand { position: relative; z-index: 2; margin: .25rem auto; color: #e3c899; font: 400 2.9rem/.8 'Parisienne',cursive; }
+.plaque-ampersand { position: relative; z-index: 2; margin: .25rem auto; color: #9b6f38; font: 400 2.9rem/.8 'Parisienne',cursive; }
 .plaque-date {
   position: relative;
   z-index: 2;
