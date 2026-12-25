@@ -1825,10 +1825,10 @@ body.is-opened::after {
 .plaque-person-photo { display: block; width: min(100%, 260px); aspect-ratio: 4 / 5; object-fit: cover; object-position: center 35%; margin: 0 auto 1rem; padding: 4px; border: 1px solid rgba(184,138,77,.72); border-radius: 12px; background: #fffdf9; box-shadow: 0 8px 24px rgba(78,36,46,.14); }
 .plaque-person small { color: #9b6f38; font: 600 .74rem/1.2 'DM Sans',sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .plaque-person h3 {
-  max-width: 310px;
+  max-width: 100%;
   margin: .55rem auto 0;
   color: #5b182e;
-  font: 600 clamp(1.55rem,6.5vw,2rem)/1.15 'Cormorant Garamond',serif;
+  font: 600 clamp(1.1rem, 4.5vw, 2rem)/1.15 'Cormorant Garamond',serif;
   text-shadow: none;
 }
 .plaque-person p {
@@ -1862,7 +1862,6 @@ body.is-opened::after {
   .couple-plaque-heading h2 span:first-child { margin-right: 3.4rem; }
   .couple-plaque-heading h2 span:last-child { margin-left: 3.4rem; }
   .couple-ornate-plaque { width: calc(100% - .5rem); padding: 3.2rem 1.15rem 2.2rem; }
-  .plaque-person h3 { font-size: 1.8rem; }
 }
 
 /* ===== SEAMLESS SECTIONS & ORNAMENTAL VERSE ===== */
