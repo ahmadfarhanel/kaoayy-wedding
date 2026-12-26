@@ -65,17 +65,10 @@ function Hero({ guest }) {
 /* ================= SLIDESHOW KENANGAN ================= */
 function MemorySlideshow() {
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
   const memories = GALLERY_PHOTOS.slice(0, 4)
 
 
   const captions = WEDDING.memoryCaptions || ['Awal dari cerita kami', 'Tumbuh dalam satu perjalanan', 'Menuju selamanya bersama']
-
-  useEffect(() => {
-    if (paused) return
-    const id = window.setInterval(() => setIndex((current) => (current + 1) % memories.length), 7000)
-    return () => window.clearInterval(id)
-  }, [paused, memories.length])
 
   const move = (step) => setIndex((current) => (current + step + memories.length) % memories.length)
   return (
@@ -86,13 +79,13 @@ function MemorySlideshow() {
           <h2 className="font-display text-5xl md:text-6xl mt-3">Kisah Cinta Kami</h2>
 
         </div>
-        <div className="memory-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="memory-stage">
             <figure key={index} className="slide-enter">
               <img src={memories[index]} alt={captions[index]} loading="lazy" decoding="async" />
               <figcaption><p>{captions[index]}</p></figcaption>
             </figure>
-          <button type="button" onClick={() => { setPaused(true); move(-1) }} className="memory-arrow is-prev" aria-label="Kenangan sebelumnya">‹</button>
-          <button type="button" onClick={() => { setPaused(true); move(1) }} className="memory-arrow is-next" aria-label="Kenangan berikutnya">›</button>
+          <button type="button" onClick={() => move(-1)} className="memory-arrow is-prev" aria-label="Kenangan sebelumnya">‹</button>
+          <button type="button" onClick={() => move(1)} className="memory-arrow is-next" aria-label="Kenangan berikutnya">›</button>
 
         </div>
         <div className="memory-progress">
