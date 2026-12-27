@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 // /admin gate password. Edit the password here.
-const ADMIN_PASSWORD = 'admin2027'
+export const ADMIN_PASSWORD = 'admin2027'
 
 const STORAGE_KEY = 'adminGatePassed'
 

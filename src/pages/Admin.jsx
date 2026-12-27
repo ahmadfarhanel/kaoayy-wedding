@@ -3,15 +3,14 @@ import { supabase, isSupabaseConfigured } from '../supabaseClient.js'
 import { parseGuestCsv, downloadCsv, makeLink } from '../lib/csv.js'
 import { WEDDING } from '../lib/config.js'
 import Login from '../components/Login.jsx'
-import AdminGate from '../components/AdminGate.jsx'
+import AdminGate, { ADMIN_PASSWORD } from '../components/AdminGate.jsx'
+import './Admin.css'
 
 // ===== COMMITTEE PANEL =====
 // 1) Upload guest CSV (nama,no_wa) -> save into `tamu` table, then generate
 //    a unique `token` column per guest + `link` (contains ?to=TOKEN).
 // 2) View guest list + RSVP status.
 // 3) Export links & status to CSV.
-
-const btnCls = 'px-4 py-2 rounded-lg text-white font-medium text-sm transition-colors'
 
 // Convert a guest name into a URL slug: "Budi Santoso" -> "budi-santoso"
 function normalizePhone(value) {
@@ -46,6 +45,9 @@ export default function Admin() {
   const [gatePassed, setGatePassed] = useState(() => sessionStorage.getItem('adminGatePassed') === '1')
   const [activeTab, setActiveTab] = useState('rsvp')
   const [guestSearch, setGuestSearch] = useState('')
+  const [guestStatus, setGuestStatus] = useState('semua')
+  const [guestSort, setGuestSort] = useState('terbaru')
+  const [waPreview, setWaPreview] = useState(null)
 
   // Check admin session from Supabase Auth
   useEffect(() => {
@@ -138,12 +140,29 @@ export default function Admin() {
     load()
   }
 
-  const shareGuest = (guest) => {
+  const shareGuest = async (guest) => {
+    let phone = normalizePhone(guest.wa)
+    if (!phone) {
+      const input = window.prompt(`Nomor WhatsApp ${guest.nama} belum diisi. Masukkan nomor (contoh: 08123456789):`)
+      if (input === null) return
+      phone = normalizePhone(input)
+      if (!phone) return setMsg('Nomor WhatsApp tidak valid.')
+      const { error } = await supabase.from('tamu').update({ wa: phone }).eq('token', guest.token)
+      if (error) return setMsg('Gagal menyimpan nomor WhatsApp: ' + error.message)
+      setTamu((current) => current.map((item) => (item.token === guest.token ? { ...item, wa: phone } : item)))
+    }
     const link = makeLink(guest.token)
     const message = waTemplate.replaceAll('{nama}', guest.nama).replaceAll('{link}', link)
-    const phone = normalizePhone(guest.wa)
-    if (!phone) return setMsg(`Nomor WhatsApp ${guest.nama} belum diisi.`)
-    window.location.assign(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`)
+    setWaPreview({ guest, phone, link, message })
+  }
+
+  const confirmWaShare = () => {
+    if (!waPreview) return
+    const url = `https://wa.me/${waPreview.phone}?text=${encodeURIComponent(waPreview.message)}`
+    const opened = window.open(url, '_blank', 'noopener,noreferrer')
+    if (!opened) window.location.href = url
+    setMsg(`Membuka WhatsApp untuk ${waPreview.guest.nama}.`)
+    setWaPreview(null)
   }
 
   const saveTemplate = async () => {
@@ -210,6 +229,12 @@ export default function Admin() {
   // Delete all guests + all RSVP data
   const deleteAll = async () => {
     if (!tamu.length) return
+    const password = window.prompt('Masukkan kata sandi admin untuk menghapus SEMUA data:')
+    if (password === null) return
+    if (password !== ADMIN_PASSWORD) {
+      setMsg('❌ Kata sandi salah. Penghapusan semua data dibatalkan.')
+      return
+    }
     if (!window.confirm(`Hapus SEMUA ${tamu.length} undangan + data RSVP? Tindakan ini tidak bisa dibatalkan.`)) return
     setMsg('')
     const { data, error: e1 } = await supabase.from('tamu').delete().neq('id', 0).select('id')
@@ -266,145 +291,297 @@ export default function Admin() {
   const tidakList = attendanceList.filter((item) => item.status === 'tidak')
   const confirmedNames = new Set(attendanceList.map((item) => item.nama.toLowerCase()))
   const belumList = tamu.filter((t) => !confirmedNames.has(t.nama?.trim().toLowerCase()))
-  const filteredTamu = tamu.filter((t) => `${t.nama} ${t.wa || ''} ${t.rsvp?.[0]?.status || ''} ${t.ucapan?.map((wish) => wish.pesan).join(' ') || ''}`.toLowerCase().includes(guestSearch.toLowerCase().trim()))
+  const guestStatusOf = (t) => normalizeStatus(t.rsvp?.[0]?.status || t.ucapan?.[0]?.status) || 'belum'
+  const compareName = (a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' })
+  const filteredTamu = tamu
+    .filter((t) => {
+      const haystack = `${t.nama} ${t.wa || ''} ${t.rsvp?.[0]?.status || ''} ${t.ucapan?.map((wish) => wish.pesan).join(' ') || ''}`.toLowerCase()
+      const matchesSearch = haystack.includes(guestSearch.toLowerCase().trim())
+      const matchesStatus = guestStatus === 'semua' || guestStatusOf(t) === guestStatus
+      return matchesSearch && matchesStatus
+    })
+    .sort((a, b) => {
+      if (guestSort === 'az') return compareName(a, b)
+      if (guestSort === 'za') return compareName(b, a)
+      if (guestSort === 'status') {
+        const order = { hadir: 0, tidak: 1, belum: 2 }
+        return (order[guestStatusOf(a)] - order[guestStatusOf(b)]) || compareName(a, b)
+      }
+      return 0
+    })
+
+  const confirmedCount = tamu.filter((t) => confirmedNames.has(t.nama?.trim().toLowerCase())).length
+  const hadirSeats = hadirList.reduce((sum, item) => sum + (Number(item.jumlah_orang) || 1), 0)
+  const rsvpProgress = tamu.length ? Math.min(100, Math.round((confirmedCount / tamu.length) * 100)) : 0
 
   return (
-    <div className="min-h-screen bg-pink-50 p-6 font-sans">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-start justify-between flex-wrap gap-3 mb-2">
-          <h1 className="font-serif text-3xl text-pink-700">Panel Admin — {WEDDING.shortName}</h1>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-gray-500">{session.user?.email}</span>
-            <button onClick={logout} className="text-xs px-3 py-1.5 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors">Logout</button>
+    <div className="admin-page">
+      <div className="admin-shell">
+        <div className="admin-header">
+          <div>
+            <h1 className="admin-title">Panel Admin — {WEDDING.shortName}</h1>
+            <p className="admin-desc">Upload daftar tamu (CSV) → link undangan pribadi otomatis dibuat per tamu → pantau & export status RSVP.</p>
+          </div>
+          <div className="admin-user">
+            <span className="admin-email">{session.user?.email}</span>
+            <button onClick={logout} className="admin-logout">Logout</button>
           </div>
         </div>
-        <p className="text-sm text-gray-500 mb-6">Upload daftar tamu (CSV) → link undangan pribadi otomatis dibuat per tamu → pantau & export status RSVP.</p>
 
-        <div className="flex gap-2 rounded-2xl bg-white p-2 shadow-sm mb-6">
-          <button onClick={() => setActiveTab('rsvp')} className={`flex-1 rounded-xl px-4 py-3 text-sm font-semibold ${activeTab === 'rsvp' ? 'bg-pink-600 text-white' : 'text-gray-500 hover:bg-pink-50'}`}>Konfirmasi Kehadiran</button>
-          <button onClick={() => setActiveTab('admin')} className={`flex-1 rounded-xl px-4 py-3 text-sm font-semibold ${activeTab === 'admin' ? 'bg-pink-600 text-white' : 'text-gray-500 hover:bg-pink-50'}`}>Data Admin</button>
+        <div className="admin-tabs" role="tablist">
+          <button role="tab" aria-selected={activeTab === 'rsvp'} onClick={() => setActiveTab('rsvp')} className={`admin-tab ${activeTab === 'rsvp' ? 'is-active' : ''}`}>Konfirmasi Kehadiran</button>
+          <button role="tab" aria-selected={activeTab === 'admin'} onClick={() => setActiveTab('admin')} className={`admin-tab ${activeTab === 'admin' ? 'is-active' : ''}`}>Data Admin</button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6" style={{ display: activeTab === 'rsvp' ? 'grid' : 'none' }}>
-          <div className="rounded-2xl bg-white p-5 shadow-sm border border-green-100"><p className="text-xs uppercase tracking-wider text-green-600">Akan hadir</p><strong className="mt-1 block text-3xl text-green-700">{hadirList.length}</strong><p className="text-xs text-gray-400 mt-1">tamu terkonfirmasi</p></div>
-          <div className="rounded-2xl bg-white p-5 shadow-sm border border-red-100"><p className="text-xs uppercase tracking-wider text-red-500">Berhalangan</p><strong className="mt-1 block text-3xl text-red-600">{tidakList.length}</strong><p className="text-xs text-gray-400 mt-1">tamu tidak hadir</p></div>
-          <div className="rounded-2xl bg-white p-5 shadow-sm border border-gray-100"><p className="text-xs uppercase tracking-wider text-gray-500">Belum konfirmasi</p><strong className="mt-1 block text-3xl text-gray-700">{belumList.length}</strong><p className="text-xs text-gray-400 mt-1">menunggu RSVP</p></div>
+        <div className="admin-stats admin-stats-rsvp" style={{ display: activeTab === 'rsvp' ? 'grid' : 'none' }}>
+          <div className="admin-stat is-neutral"><p className="admin-stat-label">Total Tamu</p><strong className="admin-stat-value">{tamu.length}</strong><p className="admin-stat-hint">tamu diundang</p></div>
+          <div className="admin-stat is-green"><p className="admin-stat-label">Akan hadir</p><strong className="admin-stat-value">{hadirList.length}</strong><p className="admin-stat-hint">{hadirSeats} orang hadir</p></div>
+          <div className="admin-stat is-red"><p className="admin-stat-label">Berhalangan</p><strong className="admin-stat-value">{tidakList.length}</strong><p className="admin-stat-hint">tidak hadir</p></div>
+          <div className="admin-stat is-warm"><p className="admin-stat-label">Belum RSVP</p><strong className="admin-stat-value">{belumList.length}</strong><p className="admin-stat-hint">menunggu konfirmasi</p></div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6" style={{ display: activeTab === 'rsvp' ? 'grid' : 'none' }}>
-          {[['Akan hadir', hadirList, 'green'], ['Berhalangan hadir', tidakList, 'red']].map(([title, list, color]) => (
-            <div key={title} className="rounded-2xl bg-white p-5 shadow-sm border border-gray-100">
-              <h2 className={`font-semibold ${color === 'green' ? 'text-green-700' : 'text-red-700'} mb-3`}>{title} <span className="text-sm font-normal text-gray-400">({list.length})</span></h2>
-              <div className="max-h-52 overflow-y-auto space-y-2">
-                {list.length ? list.map((t) => <div key={t.id} className="flex justify-between gap-3 rounded-xl bg-gray-50 px-3 py-2 text-sm"><span className="font-medium text-gray-700">{t.nama}</span><span className="text-xs text-gray-400">{t.jumlah_orang || 1} orang</span></div>) : <p className="text-sm text-gray-400">Belum ada data.</p>}
+        <div className="admin-card admin-progress-card" style={{ display: activeTab === 'rsvp' ? 'block' : 'none' }}>
+          <div className="admin-progress-head">
+            <span>Progres konfirmasi kehadiran</span>
+            <strong>{confirmedCount}/{tamu.length} tamu · {rsvpProgress}%</strong>
+          </div>
+          <div className="admin-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={rsvpProgress} aria-label="Progres konfirmasi kehadiran">
+            <i style={{ width: `${rsvpProgress}%` }} />
+          </div>
+          <p className="admin-progress-hint">
+            <span className="is-green">{hadirList.length} hadir</span>
+            <span className="is-red">{tidakList.length} berhalangan</span>
+            <span>{belumList.length} belum konfirmasi</span>
+          </p>
+        </div>
+
+        <div className="admin-lists" style={{ display: activeTab === 'rsvp' ? 'grid' : 'none' }}>
+          {[['Akan hadir', hadirList, 'green', '✓'], ['Berhalangan hadir', tidakList, 'red', '×']].map(([title, list, color, icon]) => (
+            <div key={title} className={`admin-card admin-attend-card is-${color}`}>
+              <h2 className={`admin-list-title is-${color}`}>
+                <span className="admin-attend-icon" aria-hidden="true">{icon}</span>
+                {title}
+                <span className="admin-count-pill">{list.length}</span>
+              </h2>
+              <div className="admin-list">
+                {list.length ? list.map((t, index) => (
+                  <div key={t.id || `${t.nama}-${index}`} className="admin-list-item">
+                    <span className="admin-list-avatar" aria-hidden="true">{(t.nama || '?').trim().charAt(0).toUpperCase()}</span>
+                    <span className="admin-list-name">{t.nama}</span>
+                    <span className="admin-list-meta">{t.jumlah_orang || 1} orang</span>
+                  </div>
+                )) : <p className="admin-empty">Belum ada data.</p>}
               </div>
             </div>
           ))}
         </div>
 
-
-        {activeTab === 'admin' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
-          <h2 className="font-semibold mb-3">Template WhatsApp</h2>
-          <p className="mb-2 text-xs text-gray-500">Gunakan <code>{'{nama}'}</code> untuk nama tamu dan <code>{'{link}'}</code> untuk link undangan personal.</p>
-          <textarea value={waTemplate} onChange={(event) => setWaTemplate(event.target.value)} rows={10} className="mb-2 w-full rounded-lg border p-3 text-sm leading-relaxed" />
-          <button type="button" onClick={saveTemplate} disabled={savingTemplate} className="mb-6 rounded-lg bg-pink-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{savingTemplate ? 'Menyimpan…' : 'Simpan Template'}</button>
-          <h2 className="font-semibold mb-3">Tambah Tamu & Import CSV</h2>
-          <form onSubmit={addManualGuest} className="mb-4 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
-            <input value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder="Nama tamu" className="rounded-lg border px-3 py-2 text-sm" />
-            <input value={manualPhone} onChange={(event) => setManualPhone(event.target.value)} placeholder="Nomor WhatsApp" className="rounded-lg border px-3 py-2 text-sm" />
-            <button className="rounded-lg bg-pink-600 px-4 py-2 text-sm font-medium text-white">Tambah Tamu</button>
-          </form>
-          <p className="text-xs text-gray-500 mb-3">
-             Format CSV: kolom <b>nama</b> dan <b>no_wa</b> (contoh: <code>Budi,08123456789</code>). Tiap baris = satu tamu.
-           </p>
-
-          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-pink-600 text-white text-sm cursor-pointer hover:bg-pink-700 transition-colors">
-            {loading ? 'Memproses…' : '⬆ Pilih file CSV'}
-            <input type="file" accept=".csv,.txt" className="hidden" onChange={onUpload} disabled={loading} />
-          </label>
-          <button
-            onClick={() => downloadCsv([{ nama: 'Contoh Budi', no_wa: '08123456789' }], 'contoh-tamu.csv')}
-            className="ml-3 text-pink-600 text-xs underline"
-          >download contoh CSV</button>
-        </div>}
-
-        {activeTab === 'rsvp' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
-          <h2 className="font-semibold mb-3">Semua Ucapan ({allUcapan.length})</h2>
-          <div className="max-h-80 overflow-y-auto space-y-2">
-            {allUcapan.length ? allUcapan.map((w) => <div key={w.id} className="rounded-xl bg-gray-50 p-3"><div className="flex justify-between gap-2"><strong className="text-sm text-pink-700">{w.nama || 'Tamu'}</strong><span className="text-xs text-gray-400">{w.status === 'hadir' ? '✓ Hadir' : w.status === 'tidak' ? '× Berhalangan' : ''}</span></div><p className="mt-1 text-sm text-gray-600 break-words">{w.pesan}</p><button type="button" onClick={() => deleteUcapan(w)} className="mt-2 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Hapus ucapan</button></div>) : <p className="text-sm text-gray-400">Belum ada ucapan.</p>}
-          </div>
-        </div>}
-
-        {msg && <div className="bg-pink-100 border border-pink-300 text-pink-800 rounded-lg p-3 text-sm mb-6">{msg}</div>}
-
-        {activeTab === 'admin' && <div className="bg-white rounded-2xl shadow p-6 mb-6">
-          <div className="flex items-center justify-between mb-3 flex-wrap gap-3">
-             <div className="w-full sm:w-auto"><h2 className="font-semibold">Daftar Tamu ({filteredTamu.length} dari {tamu.length})</h2><p className="mt-1 text-xs text-gray-500">Cari nama, nomor WhatsApp, status kehadiran, atau ucapan.</p><input value={guestSearch} onChange={(event) => setGuestSearch(event.target.value)} placeholder="Cari tamu…" className="mt-2 w-full rounded-lg border border-pink-100 bg-pink-50/50 px-3 py-2.5 text-sm outline-none focus:border-pink-400 sm:w-72" /></div>
-             <div className="flex gap-2">
-
-              <button onClick={exportLinks} className={`${btnCls} bg-pink-600 hover:bg-pink-700`}>Export Link</button>
-              <button onClick={exportRsvp} className={`${btnCls} bg-green-600 hover:bg-green-700`}>Export RSVP</button>
-              {tamu.length > 0 && (
-                <button onClick={deleteAll} className={`${btnCls} bg-red-600 hover:bg-red-700`}>Hapus Semua</button>
-              )}
+        {activeTab === 'admin' && (
+          <>
+            <div className="admin-card admin-section">
+              <h2 className="admin-section-title">Template WhatsApp</h2>
+              <p className="admin-hint">Gunakan <code>{'{nama}'}</code> untuk nama tamu dan <code>{'{link}'}</code> untuk link undangan personal.</p>
+              <textarea value={waTemplate} onChange={(event) => setWaTemplate(event.target.value)} rows={10} className="admin-textarea" />
+              <button type="button" onClick={saveTemplate} disabled={savingTemplate} className="admin-btn is-primary">{savingTemplate ? 'Menyimpan…' : 'Simpan Template'}</button>
             </div>
+
+            <div className="admin-card admin-section">
+              <h2 className="admin-section-title">Tambah Tamu</h2>
+              <p className="admin-hint">Tambahkan satu tamu manual untuk dibuatkan link undangan personal.</p>
+              <form onSubmit={addManualGuest} className="admin-add-form">
+                <input value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder="Nama tamu" className="admin-input" autoComplete="off" />
+                <input value={manualPhone} onChange={(event) => setManualPhone(event.target.value)} placeholder="Nomor WhatsApp" className="admin-input" inputMode="tel" autoComplete="off" />
+                <button className="admin-btn is-primary">Tambah Tamu</button>
+              </form>
+            </div>
+
+            <div className="admin-card admin-section">
+              <h2 className="admin-section-title">Import CSV</h2>
+              <p className="admin-hint">
+                Format CSV: kolom <b>nama</b> dan <b>no_wa</b> (contoh: <code>Budi,08123456789</code>). Tiap baris = satu tamu.
+              </p>
+              <div className="admin-import-row">
+                <label className="admin-btn is-primary admin-file-btn">
+                  {loading ? 'Memproses…' : '⬆ Pilih file CSV'}
+                  <input type="file" accept=".csv,.txt" className="hidden" onChange={onUpload} disabled={loading} />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => downloadCsv([{ nama: 'Contoh Budi', no_wa: '08123456789' }], 'contoh-tamu.csv')}
+                  className="admin-download-link"
+                >Download contoh CSV</button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'rsvp' && <div className="admin-card admin-section admin-wishes-card">
+          <div className="admin-wishes-head">
+            <h2 className="admin-section-title">Doa &amp; Ucapan <span>({allUcapan.length})</span></h2>
+            <p className="admin-hint">Pesan dari tamu yang tampil di buku tamu undangan.</p>
           </div>
-           <div className={`${filteredTamu.length > 20 ? 'admin-table-scroll' : ''} overflow-x-auto`}>
-             <table className="admin-rsvp-table w-full text-sm">
-
-              <thead>
-                <tr className="text-left text-gray-400 border-b">
-                  <th className="py-2 pr-4">Nama</th>
-                  <th className="py-2 pr-4">No WA</th>
-                  <th className="py-2 pr-4">Status</th>
-
-                  <th className="py-2 pr-4">Ucapan</th>
-                  <th className="py-2 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                 {filteredTamu.map((t, i) => (
-
-                  <tr key={t.id || i} className="border-b border-gray-100 align-top">
-                     <td className="py-2 pr-4 font-medium"><span className="block">{t.nama}</span><small className="mt-1 block text-xs font-normal text-gray-400">WhatsApp: {t.wa || 'Nomor belum diisi'}</small></td>
-
-                    <td className="py-2 pr-4 text-gray-500">{t.wa || '-'}</td>
-                    <td className="py-2 pr-4">
-                      {t.rsvp?.[0]?.status === 'hadir'
-                         ? <span className="admin-status-tag is-hadir">Hadir</span>
-                         : t.rsvp?.[0]?.status === 'tidak'
-                         ? <span className="admin-status-tag is-tidak">Berhalangan</span>
-                         : <span className="admin-status-tag is-belum">Belum konfirmasi</span>}
-
-                    </td>
-
-                       <td className="py-2 pr-4 text-gray-500 max-w-[240px]">{t.ucapan?.[0]?.pesan || t.rsvp?.[0]?.ucapan || '-'}</td>
-
-                    <td className="py-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() => deleteTamu(t)}
-                        className="text-red-500 hover:text-red-700 text-xs font-medium px-2 py-1"
-                        title="Hapus undangan ini"
-                       >🗑 Hapus</button>
-                       <button type="button" onClick={() => shareGuest(t)} className="ml-2 text-green-600 hover:text-green-800 text-xs font-medium px-2 py-1">WhatsApp</button>
-                       {t.rsvp?.[0] && <button type="button" onClick={() => deleteRsvp(t)} className="ml-2 text-orange-600 hover:text-orange-800 text-xs font-medium px-2 py-1" title="Hapus RSVP dan ucapan">Hapus RSVP</button>}
-
-                    </td>
-                  </tr>
-                ))}
-                {!tamu.length && (
-                  <tr><td colSpan={5} className="py-8 text-center text-gray-400">Belum ada tamu. Import CSV dulu.</td></tr>
-                )}
-              </tbody>
-            </table>
+          <div className="admin-wish-list">
+            {allUcapan.length ? allUcapan.map((w) => (
+              <div key={w.id} className="admin-wish">
+                <div className="admin-wish-head">
+                  <div className="admin-wish-author">
+                    <span className="admin-list-avatar" aria-hidden="true">{(w.nama || '?').trim().charAt(0).toUpperCase()}</span>
+                    <strong>{w.nama || 'Tamu'}</strong>
+                  </div>
+                  <span className={`admin-status-tag ${w.status === 'hadir' ? 'is-hadir' : w.status === 'tidak' ? 'is-tidak' : 'is-belum'}`}>
+                    {w.status === 'hadir' ? '✓ Hadir' : w.status === 'tidak' ? '× Berhalangan' : 'Tanpa status'}
+                  </span>
+                </div>
+                <p className="admin-wish-text">“{w.pesan}”</p>
+                <div className="admin-wish-actions">
+                  <button type="button" onClick={() => deleteUcapan(w)} className="admin-action-btn is-danger">Hapus ucapan</button>
+                </div>
+              </div>
+            )) : <p className="admin-empty">Belum ada ucapan dari tamu.</p>}
           </div>
         </div>}
 
-        {activeTab === 'rsvp' && <p className="text-xs text-gray-400">
+        {msg && <div className="admin-msg" role="status" aria-live="polite">{msg}</div>}
+
+        {activeTab === 'admin' && (
+          <>
+            <div className="admin-card admin-section admin-guests-card">
+              <h2 className="admin-section-title">Daftar Tamu <span>({filteredTamu.length} dari {tamu.length})</span></h2>
+              <p className="admin-hint">Cari nama, nomor WhatsApp, status kehadiran, atau ucapan.</p>
+              <input value={guestSearch} onChange={(event) => setGuestSearch(event.target.value)} placeholder="Cari tamu…" className="admin-search" />
+              <div className="admin-filters">
+                <div className="admin-filter-chips" role="group" aria-label="Filter status tamu">
+                  {[['semua', 'Semua'], ['hadir', 'Hadir'], ['tidak', 'Berhalangan'], ['belum', 'Belum']].map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`admin-chip ${guestStatus === key ? 'is-active' : ''}`}
+                      aria-pressed={guestStatus === key}
+                      onClick={() => setGuestStatus(key)}
+                    >{label}</button>
+                  ))}
+                </div>
+                <label className="admin-sort-wrap">
+                  <span>Urutkan</span>
+                  <select value={guestSort} onChange={(event) => setGuestSort(event.target.value)} className="admin-select">
+                    <option value="terbaru">Terbaru</option>
+                    <option value="az">Nama A–Z</option>
+                    <option value="za">Nama Z–A</option>
+                    <option value="status">Status</option>
+                  </select>
+                </label>
+              </div>
+              <div className={`admin-table-wrap ${filteredTamu.length > 20 ? 'admin-table-scroll' : ''}`}>
+                <table className="admin-rsvp-table">
+                  <thead>
+                    <tr>
+                      <th>Nama</th>
+                      <th>No WA</th>
+                      <th>Status</th>
+                      <th>Ucapan</th>
+                      <th className="admin-th-action">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredTamu.map((t, i) => {
+                      const status = guestStatusOf(t)
+                      const wishText = t.ucapan?.[0]?.pesan || t.rsvp?.[0]?.ucapan || ''
+                      return (
+                        <tr key={t.id || i}>
+                          <td data-label="Nama" className="admin-td-name">
+                            <div className="admin-guest-row">
+                              <span className="admin-avatar" aria-hidden="true">{(t.nama || '?').trim().charAt(0).toUpperCase()}</span>
+                              <div className="admin-guest-info">
+                                <span className="admin-guest-name">{t.nama}</span>
+                                <small className="admin-guest-wa">{t.wa || 'Nomor WhatsApp belum diisi'}</small>
+                              </div>
+                            </div>
+                          </td>
+                          <td data-label="No WA" className="admin-td-muted">{t.wa || '-'}</td>
+                          <td data-label="Status">
+                            {status === 'hadir'
+                              ? <span className="admin-status-tag is-hadir">✓ Hadir</span>
+                              : status === 'tidak'
+                              ? <span className="admin-status-tag is-tidak">× Berhalangan</span>
+                              : <span className="admin-status-tag is-belum">Belum konfirmasi</span>}
+                          </td>
+                          <td data-label="Ucapan" className="admin-td-wish">
+                            {wishText ? <span className="admin-wish-quote">“{wishText}”</span> : <span className="admin-muted">Belum ada ucapan</span>}
+                          </td>
+                          <td data-label="Aksi" className="admin-td-actions">
+                            <div className="admin-row-actions">
+                              <button type="button" onClick={() => shareGuest(t)} className="admin-action-btn is-wa">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.42 15.13L2 22l4.99-1.56A9.9 9.9 0 1 0 12.04 2Zm5.75 14.06c-.24.68-1.4 1.3-1.93 1.34-.5.05-1.12.2-3.6-.82-3.02-1.24-4.9-4.34-5.05-4.54-.15-.2-1.2-1.62-1.2-3.1 0-1.47.77-2.2 1.04-2.5.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.68.52.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.75 1.24 1.62 2.01 1.11 1 2.05 1.3 2.34 1.45.29.15.46.13.63-.08.17-.2.73-.85.93-1.14.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z" /></svg>
+                                Kirim via WhatsApp
+                              </button>
+                              {t.rsvp?.[0] && <button type="button" onClick={() => deleteRsvp(t)} className="admin-action-btn is-orange" title="Hapus RSVP dan ucapan">Hapus RSVP</button>}
+                              <button type="button" onClick={() => deleteTamu(t)} className="admin-action-btn is-danger" title="Hapus undangan ini">Hapus</button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                    {!tamu.length && (
+                      <tr><td colSpan={5} className="admin-empty-cell">Belum ada tamu. Import CSV dulu.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="admin-card admin-section admin-export-card">
+              <h2 className="admin-section-title">Export Data</h2>
+              <p className="admin-hint">Unduh daftar link undangan atau rekap RSVP tamu.</p>
+              <div className="admin-export-actions">
+                <button onClick={exportLinks} className="admin-btn is-primary">Export Link</button>
+                <button onClick={exportRsvp} className="admin-btn is-green">Export RSVP</button>
+              </div>
+            </div>
+
+            {tamu.length > 0 && (
+              <div className="admin-card admin-section admin-danger-card">
+                <h2 className="admin-section-title">Hapus Data</h2>
+                <p className="admin-hint">Menghapus seluruh daftar undangan dan data RSVP. Perlu kata sandi admin.</p>
+                <div className="admin-export-actions">
+                  <button onClick={deleteAll} className="admin-btn is-red">Hapus Semua</button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === 'admin' && <p className="admin-note admin-note-card">
           🔗 Cara share link pribadi: buka "Export Link" (CSV), lalu kirim tiap baris: <code>nama</code> → <code>{makeLink('TOKEN')}</code>. Atau share URL website + <code>?to=TOKEN</code>.
         </p>}
       </div>
+
+      {waPreview && (
+        <div className="admin-modal-backdrop" role="presentation" onClick={() => setWaPreview(null)}>
+          <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="wa-preview-title" onClick={(event) => event.stopPropagation()}>
+            <div className="admin-modal-head">
+              <div>
+                <p className="admin-modal-kicker">Preview Pesan WhatsApp</p>
+                <h2 id="wa-preview-title" className="admin-modal-title">{waPreview.guest.nama}</h2>
+              </div>
+              <button type="button" className="admin-modal-close" onClick={() => setWaPreview(null)} aria-label="Tutup preview">×</button>
+            </div>
+            <div className="admin-modal-meta">
+              <span>Nomor: <b>{waPreview.phone}</b></span>
+              <span>Link: <a href={waPreview.link} target="_blank" rel="noreferrer">{waPreview.link}</a></span>
+            </div>
+            <div className="admin-wa-bubble" aria-label="Isi pesan WhatsApp">
+              <p>{waPreview.message}</p>
+            </div>
+            <div className="admin-modal-actions">
+              <button type="button" className="admin-btn admin-btn-ghost" onClick={() => setWaPreview(null)}>Batal</button>
+              <button type="button" className="admin-btn is-green" onClick={confirmWaShare}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.42 15.13L2 22l4.99-1.56A9.9 9.9 0 1 0 12.04 2Zm5.75 14.06c-.24.68-1.4 1.3-1.93 1.34-.5.05-1.12.2-3.6-.82-3.02-1.24-4.9-4.34-5.05-4.54-.15-.2-1.2-1.62-1.2-3.1 0-1.47.77-2.2 1.04-2.5.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.68.52.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.75 1.24 1.62 2.01 1.11 1 2.05 1.3 2.34 1.45.29.15.46.13.63-.08.17-.2.73-.85.93-1.14.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z" /></svg>
+                Kirim via WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

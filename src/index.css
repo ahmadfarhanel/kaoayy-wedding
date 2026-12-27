@@ -3305,3 +3305,9 @@ textarea.guestbook-input { min-height: 128px; padding-bottom: 1.7rem; }
   .invitation-main #galeri { padding-top: 2.3rem; }
   .invitation-main #galeri .section-title { font-size: clamp(2.7rem,11.5vw,3.4rem); }
 }
+
+/* ===== GUESTBOOK BACKGROUND — MATCH SITE SEAMLESSLY ===== */
+.invitation-main .guestbook-section {
+  background: #f8e9ed;
+  background-image: none;
+}
