@@ -12,10 +12,17 @@ function formatGuestName(value = '') {
     .join(' ')
 }
 
-// Resolve token + guest name from URL ?to=...
+function getTokenFromUrl() {
+  const query = new URLSearchParams(window.location.search).get('to')
+  if (query) return query
+  const match = window.location.pathname.match(/^\/to[=/]([^/?#]+)/)
+  return match ? decodeURIComponent(match[1]) : ''
+}
+
+// Resolve token + guest name from URL (?to=... or /to=TOKEN or /to/TOKEN)
 // Render immediately with the formatted slug; silently refine from DB in background.
 export default function useGuest() {
-  const token = new URLSearchParams(window.location.search).get('to') || ''
+  const token = getTokenFromUrl()
   const [guest, setGuest] = useState(() => formatGuestName(token))
 
   useEffect(() => {

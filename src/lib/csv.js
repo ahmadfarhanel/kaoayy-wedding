@@ -65,5 +65,6 @@ export function makeLink(token) {
   // Guest link always points to the root page, not the current path (e.g. /kaoayy)
   const origin = WEDDING.publicUrl || window.location.origin
   const basePath = window.location.pathname.replace(/^\/(?:admin|kaoayy)(?:\/.*)?$/, '') || '/'
-  return `${origin}${basePath}?to=${token}`
+  const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`
+  return `${origin}${normalizedBase}to=${encodeURIComponent(token)}`
 }

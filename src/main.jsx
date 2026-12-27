@@ -24,6 +24,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/to*" element={<Home />} />
         <Route path="/share" element={<Share />} />
         <Route path="/kaoayy" element={<LazyAdmin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
