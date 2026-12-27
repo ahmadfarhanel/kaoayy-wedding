@@ -26,9 +26,8 @@ export default function Invitation({ guest, token }) {
       <main className="invitation-main">
         {[
           <Hero key="h" guest={guest} />, <Ayah key="a" />, <Couple key="c" />,
-          <MemorySlideshow key="ms" />, <Events key="e" />, <CountdownSection key="t" />,
-
-          <Gallery key="g" />, <MapsSection key="m" />, <Gift key="gf" />, <WishSection key="w" guest={guest} token={token} />, <Closing key="cl" />,
+          <MemorySlideshow key="ms" />, <Events key="e" />, <MapsSection key="m" />, <CountdownSection key="t" />,
+          <Gallery key="g" />, <Gift key="gf" />, <WishSection key="w" guest={guest} token={token} />, <Closing key="cl" />,
         ].map((el, i) => <Reveal key={i} delay={i * 0.05}>{el}</Reveal>)}
       </main>
       <Footer />
