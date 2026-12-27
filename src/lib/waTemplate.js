@@ -1,7 +1,7 @@
 export const DEFAULT_WA_TEMPLATE = `Assalamu’alaikum Warahmatullahi Wabarakatuh.
 
 Kepada Yth. Bapak/Ibu/Saudara/i
-{nama},
+{nama}
 
 Dengan memohon Rahmat dan Ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i dalam acara pernikahan kami.
 
