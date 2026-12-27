@@ -40,7 +40,7 @@ export default async function handler(req, res) {
   }
 
   if (guestRaw) {
-    const ogImage = `${origin}/api/og?to=${encodeURIComponent(guestRaw)}`
+    const ogImage = `${origin}/og/${encodeURIComponent(guestRaw)}`
     html = html
       .replace(/<meta property="og:image" content="[^"]*"/, `<meta property="og:image" content="${ogImage}"`)
       .replace(/<meta property="og:image:width" content="[^"]*"/, '<meta property="og:image:width" content="1200"')
@@ -63,6 +63,6 @@ export default async function handler(req, res) {
   }
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60')
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=0, must-revalidate')
   res.status(200).send(html)
 }

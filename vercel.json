@@ -5,6 +5,10 @@
       "destination": "/api/invite"
     },
     {
+      "source": "/og/:token",
+      "destination": "/api/og?to=:token"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/app.html"
     }
