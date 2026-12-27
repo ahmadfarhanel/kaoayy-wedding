@@ -1,0 +1,74 @@
+@page { size: A5 portrait; margin: 0; }
+* { box-sizing: border-box; }
+body:has(.print-document) { margin: 0; background: #ead9de; }
+.print-document { color: #532237; background: #ead9de; }
+.print-sheet { position: relative; isolation: isolate; width: 148mm; height: 210mm; margin: 12mm auto; overflow: hidden; background: #fff8fa; box-shadow: 0 8mm 18mm rgba(55,9,25,.18); page-break-after: always; break-after: page; }
+.print-sheet:last-child { page-break-after: auto; break-after: auto; }
+.print-sheet::after { content: ''; position: absolute; inset: 5mm; z-index: 8; border: .25mm solid rgba(103,26,49,.18); border-radius: 34mm 34mm 3mm 3mm; pointer-events: none; }
+.print-cover-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.print-cover::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg,rgba(255,248,250,.15),transparent 55%,rgba(255,248,250,.45)); }
+.print-cover-copy { position: absolute; z-index: 2; top: 11mm; left: 50%; width: 94mm; transform: translateX(-50%); text-align: center; }
+.print-cover-copy > small { display: block; width: fit-content; margin: 0 auto; padding: 1.5mm 5mm; border-block: .2mm solid rgba(103,26,49,.22); color: #8e5667; font: 600 6.5pt 'DM Sans',sans-serif; letter-spacing: .3em; text-transform: uppercase; }
+.print-cover-copy > p { margin-top: 3.5mm; color: #9b6676; font: 500 8pt 'Cormorant Garamond',serif; letter-spacing: .3em; text-transform: uppercase; }
+.print-cover-copy h1 { display: flex; flex-direction: column; margin: 4mm 0 0; color: #741934; font: 400 33pt/1.04 'Parisienne',cursive; text-shadow: 0 .6mm white; }
+.print-cover-copy h1 i { margin: 1mm 0; color: #ad7d78; font-size: 16pt; }
+.print-cover-date { width: 31mm; height: 31mm; margin: 6mm auto 0; display: flex; align-items: center; justify-content: center; gap: 2mm; border: .35mm solid rgba(223,194,139,.65); border-radius: 50%; color: #fff7f3; background: linear-gradient(145deg,#791f3b,#511025); box-shadow: 0 2mm 5mm rgba(70,10,29,.22),inset 0 0 0 1mm rgba(255,255,255,.07); }
+.print-cover-date strong { font: 600 18pt 'Cormorant Garamond',serif; }.print-cover-date span { padding-left: 2mm; border-left: .25mm solid #d9b68c; font: 500 8pt/1.4 'Cormorant Garamond',serif; text-transform: capitalize; }
+.print-details { padding: 11mm 16mm 8mm; text-align: center; background: radial-gradient(circle at 50% 0,#fff,#fff7f9 52%,#f4dfe5); }
+.print-details::before { content: 'R & F'; position: absolute; z-index: -1; right: -3mm; bottom: 4mm; color: rgba(103,26,49,.035); font: 400 54pt 'Parisienne',cursive; transform: rotate(-8deg); }
+.print-ornament { display: flex; align-items: center; justify-content: center; gap: 4mm; color: #671a31; }.print-ornament i { width: 22mm; height: .25mm; background: linear-gradient(90deg,transparent,#ad7d78); }.print-ornament i:last-child { background: linear-gradient(90deg,#ad7d78,transparent); }.print-ornament span { font: 400 18pt 'Parisienne',cursive; }.print-ornament b { color: #ad7d78; font-size: .55em; }
+.print-greeting { margin-top: 3mm; color: #671a31; font: 600 9.5pt 'Cormorant Garamond',serif; letter-spacing: .02em; }.print-intro,.print-closing { max-width: 104mm; margin: 2mm auto 0; color: #75525e; font: 400 6.8pt/1.55 'DM Sans',sans-serif; }
+.print-couple { margin-top: 3mm; }.print-couple article h2 { color: #741934; font: 500 16.5pt/1.02 'Cormorant Garamond',serif; letter-spacing: .01em; }.print-couple article p { max-width: 96mm; margin: 1mm auto 0; color: #80616b; font: 400 6.2pt/1.4 'DM Sans',sans-serif; }.print-couple > span { display: block; margin: 1.2mm 0; color: #ad7d78; font: 400 17pt 'Parisienne',cursive; }
+.print-event { margin-top: 3mm; padding: 2.5mm; border-block: .25mm solid rgba(103,26,49,.2); }.print-event > p { display: inline-block; margin: 0 2mm; color: #7f5361; font: 600 7pt 'DM Sans',sans-serif; text-transform: uppercase; }.print-event > strong { color: #671a31; font: 600 20pt 'Cormorant Garamond',serif; }.print-event > i { display: block; width: 18mm; height: .25mm; margin: 1mm auto; background: #ad7d78; }.print-event > b,.print-event > span,.print-event > small { display: block; }.print-event > b { font: 600 8pt 'Cormorant Garamond',serif; }.print-event > span { margin-top: .7mm; color: #671a31; font: 600 10pt 'Cormorant Garamond',serif; }.print-event > small { max-width: 98mm; margin: .7mm auto 0; color: #80616b; font: 400 5.8pt/1.3 'DM Sans',sans-serif; }
+.print-plan-title { margin-top: 2mm; color: #671a31; font: 600 8pt 'Cormorant Garamond',serif; letter-spacing: .18em; text-transform: uppercase; }.print-location-plan { width: 108mm; margin: 1mm auto 0; padding: 1.5mm; border: .25mm solid rgba(103,26,49,.16); background: rgba(255,255,255,.62); }.print-location-plan svg { display: block; width: 100%; height: 42mm; }.print-location-plan text { fill: #79505d; font: 500 10px 'DM Sans',sans-serif; }.print-location-plan .plan-road-label { fill: #fff9fa; font-size: 9px; font-weight: 700; letter-spacing: .06em; }.print-location-plan .plan-village { fill: #7d2743; font-weight: 700; }.print-location-plan .plan-venue { fill: #671a31; font-size: 11px; font-weight: 700; }.print-location-plan .plan-venue-sub { fill: #9b6676; font-size: 9px; font-style: italic; }.print-location-plan .plan-landmark { fill: #719097; font-size: 9px; font-style: italic; }.plan-main-road { fill: none; stroke: #9c6675; stroke-width: 17; stroke-linecap: round; }.plan-small-road { fill: none; stroke: #d9b7c0; stroke-width: 9; stroke-linecap: round; }.plan-river { fill: none; stroke: #8ebbc5; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 4 5; }.plan-arrow { fill: #671a31; }.plan-field-blocks { fill: #eef0dc; stroke: #b6bf93; stroke-width: 1; }.plan-field-lines { fill: none; stroke: #b6bf93; stroke-width: 1; }.plan-buildings { fill: #e1c4cb; stroke: #ad7d78; stroke-width: 1; }.plan-pin path { fill: #671a31; }.plan-pin circle { fill: #f8e9ed; }.plan-compass circle { fill: #fffafa; stroke: #ad7d78; stroke-width: 1.5; }.plan-compass path { fill: #671a31; }.plan-compass text { fill: #671a31; font-size: 9px; font-weight: 700; }
+.print-map { display: flex; align-items: center; justify-content: center; gap: 3mm; margin-top: 2mm; }.print-map svg { width: 17mm; height: 17mm; padding: 1mm; border: .25mm solid rgba(103,26,49,.2); background: white; }.print-map p { text-align: left; }.print-map strong,.print-map span { display: block; }.print-map strong { font: 600 7pt 'DM Sans',sans-serif; text-transform: uppercase; }.print-map span { margin-top: .5mm; color: #9b6676; font: italic 7pt 'Cormorant Garamond',serif; }
+.print-closing { margin-top: 2mm; font-style: italic; }
+.print-bismillah { margin: 0 0 2mm; color: #671a31; font: 400 12pt 'Noto Nastaliq Urdu','Scheherazade New',serif; text-align: center; letter-spacing: .02em; }
+.print-divider { display: flex; align-items: center; gap: 3mm; margin: 2mm auto; width: 90mm; }.print-divider i { flex: 1; height: .25mm; background: linear-gradient(90deg,transparent,#ad7d78); }.print-divider i:last-child { background: linear-gradient(90deg,#ad7d78,transparent); }.print-divider span { color: #ad7d78; font-size: 6pt; }
+.print-event-title { margin: 1.5mm 0 1mm; color: #671a31; font: 600 7pt 'Cormorant Garamond',serif; text-align: center; letter-spacing: .06em; text-transform: uppercase; }
+.print-event-detail { width: 110mm; margin: 0 auto; border: .25mm solid rgba(103,26,49,.18); border-radius: 2mm; overflow: hidden; }
+.print-event-row { display: flex; border-bottom: .2mm solid rgba(103,26,49,.1); }.print-event-row:last-child { border-bottom: none; }
+.print-event-label { flex: 0 0 22mm; padding: 1.2mm 2mm; background: rgba(103,26,49,.06); color: #7f5361; font: 600 5.8pt 'DM Sans',sans-serif; display: flex; align-items: center; }
+.print-event-val { flex: 1; padding: 1.2mm 2mm; }.print-event-val b { display: block; color: #671a31; font: 600 7pt 'Cormorant Garamond',serif; }.print-event-val small { display: block; color: #80616b; font: 400 5.5pt 'DM Sans',sans-serif; }
+.print-hamdallah { margin: 2mm 0 0.5mm; color: #671a31; font: 400 10pt 'Noto Nastaliq Urdu','Scheherazade New',serif; text-align: center; }
+.print-wassalam { margin: 0; color: #75525e; font: 400 6pt/1.5 'DM Sans',sans-serif; text-align: center; letter-spacing: .02em; }
+.print-ttd { margin: 1.5mm 0 0; color: #80616b; font: 400 6pt 'DM Sans',sans-serif; text-align: center; }
+.print-ttd-names { margin: .5mm 0 0; color: #671a31; font: 500 7.5pt 'Cormorant Garamond',serif; text-align: center; }
+.print-map-sheet { padding: 6mm 8mm 6mm; display: flex; flex-direction: column; align-items: center; background: radial-gradient(circle at 50% 0,#fff,#fff7f9 52%,#f4dfe5); }
+.print-map-title { margin: 1.5mm 0 .5mm; color: #671a31; font: 700 11pt 'Cormorant Garamond',serif; letter-spacing: .15em; text-transform: uppercase; text-align: center; }
+.print-map-venue { margin: 0; color: #741934; font: 600 10pt 'Cormorant Garamond',serif; text-align: center; }
+.print-map-address { margin: .5mm 0 2mm; max-width: 110mm; color: #6A4853; font: 500 6pt/1.3 'DM Sans',sans-serif; text-align: center; }
+.print-map-full { display: block; width: 118mm; height: 77mm; border: .3mm solid #671A31; border-radius: 2mm; box-shadow: 0 2px 8px rgba(103,26,49,0.12); }
+.print-map-footer { display: flex; align-items: center; gap: 3mm; margin-top: 2.5mm; width: 118mm; }
+.print-qr-block { display: flex; align-items: center; gap: 2mm; flex-shrink: 0; }.print-qr-block svg { width: 15mm; height: 15mm; padding: 1mm; border: .3mm solid rgba(103,26,49,.3); border-radius: 1.5mm; background: white; }.print-qr-block strong { display: block; font: 700 6.5pt 'DM Sans',sans-serif; text-transform: uppercase; color: #671a31; }.print-qr-block span { display: block; margin-top: .3mm; font: 600 6.5pt 'DM Sans',sans-serif; color: #9b6676; }
+.print-map-tip { flex: 1; margin: 0; padding: 2mm 2.5mm; border: .25mm solid rgba(103,26,49,.2); border-radius: 2mm; background: #FFFFFF; color: #4A1020; font: 500 6pt/1.45 'DM Sans',sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.plan-road-center { fill: none; stroke: rgba(255,248,250,.75); stroke-width: .8; stroke-dasharray: 8 6; }
+.plan-x-dir { fill: #79505d; font: 600 7.5px 'DM Sans',sans-serif; }
+.plan-block-outline { fill: rgba(255,248,250,.65); stroke: rgba(103,26,49,.28); stroke-width: 1; }
+.plan-block-title { fill: #671a31; font: 700 7.5px 'DM Sans',sans-serif; letter-spacing: .04em; }
+.plan-bldg-roof { fill: #671a31; }
+.plan-bldg-col { fill: rgba(103,26,49,.5); }
+.plan-bldg-base { fill: rgba(103,26,49,.12); stroke: rgba(103,26,49,.25); stroke-width: .5; }
+.plan-bldg-door { fill: rgba(103,26,49,.22); }
+.plan-bldg-mosque { fill: rgba(103,26,49,.15); stroke: #671a31; stroke-width: 1; }
+.plan-bldg-label { fill: #79505d; font: 600 7px 'DM Sans',sans-serif; }
+.plan-river-line { fill: none; stroke: #8ebbc5; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 5 4; }
+.plan-river-label { fill: #6ea3ae; font: italic 6.5px 'DM Sans',sans-serif; }
+.plan-venue-house { fill: #671a31; }
+.plan-venue-door { fill: #fff8fa; }
+.plan-venue-text { fill: #671a31; font: 800 9px 'DM Sans',sans-serif; letter-spacing: .04em; }
+.plan-venue-sub { fill: #9b6676; font: italic 7px 'Cormorant Garamond',serif; }
+.plan-area-label { fill: #9b6676; font: italic 7px 'DM Sans',sans-serif; }
+.plan-block-north { fill: rgba(103,26,49,.05); stroke: rgba(103,26,49,.15); stroke-width: .5; }
+.plan-venue-pin { fill: #671a31; }
+.plan-venue-pin-dot { fill: #fff8fa; }
+.plan-zone-north { fill: rgba(103,26,49,.04); stroke: rgba(103,26,49,.12); stroke-width: .5; }
+.plan-zone-south { fill: rgba(103,26,49,.04); stroke: rgba(103,26,49,.12); stroke-width: .5; }
+.plan-zone-label { fill: #9b6676; font: italic 7px 'DM Sans',sans-serif; }
+@media print {
+  body:has(.print-document),.print-document { background: white; }
+  .print-sheet { margin: 0; box-shadow: none; }
+}
+@media screen and (max-width: 700px) {
+  .print-sheet { width: min(100vw,148mm); height: min(141.89vw,210mm); margin: 0 auto 16px; transform-origin: top center; }
+}
