@@ -102,7 +102,7 @@ export default function Admin() {
     if (!file) return
     setMsg('')
     const rows = await parseGuestCsv(file) // [{nama, wa}]
-    if (!rows.length) return setMsg('⚠️ CSV kosong atau format salah. Kolom: nama, no_wa')
+    if (!rows.length) return setMsg('⚠️ File kosong atau format salah. Minimal ada kolom nama.')
     setLoading(true)
 
     // Fetch existing tokens/slugs so duplicate names do not collide.
@@ -455,12 +455,12 @@ export default function Admin() {
             <div className="admin-card admin-section">
               <h2 className="admin-section-title">Import CSV</h2>
               <p className="admin-hint">
-                Format CSV: kolom <b>nama</b> dan <b>no_wa</b> (contoh: <code>Budi,08123456789</code>). Tiap baris = satu tamu.
+                Format CSV/Excel: wajib kolom <b>nama</b>; kolom <b>no_wa</b> opsional (contoh: <code>Budi,08123456789</code> atau cukup <code>Budi</code>). Tiap baris = satu tamu.
               </p>
               <div className="admin-import-row">
                 <label className="admin-btn is-primary admin-file-btn">
-                  {loading ? 'Memproses…' : '⬆ Pilih file CSV'}
-                  <input type="file" accept=".csv,.txt" className="hidden" onChange={onUpload} disabled={loading} />
+                  {loading ? 'Memproses…' : '⬆ Pilih file CSV / Excel'}
+                  <input type="file" accept=".csv,.txt,.xlsx,.xls" className="hidden" onChange={onUpload} disabled={loading} />
                 </label>
                 <button
                   type="button"
@@ -567,10 +567,12 @@ export default function Admin() {
                           </td>
                           <td data-label="Aksi" className="admin-td-actions">
                             <div className="admin-row-actions">
-                              <button type="button" onClick={() => shareGuest(t)} className="admin-action-btn is-wa">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.42 15.13L2 22l4.99-1.56A9.9 9.9 0 1 0 12.04 2Zm5.75 14.06c-.24.68-1.4 1.3-1.93 1.34-.5.05-1.12.2-3.6-.82-3.02-1.24-4.9-4.34-5.05-4.54-.15-.2-1.2-1.62-1.2-3.1 0-1.47.77-2.2 1.04-2.5.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.68.52.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.75 1.24 1.62 2.01 1.11 1 2.05 1.3 2.34 1.45.29.15.46.13.63-.08.17-.2.73-.85.93-1.14.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z" /></svg>
-                                WA
-                              </button>
+                              {normalizePhone(t.wa) && (
+                                <button type="button" onClick={() => shareGuest(t)} className="admin-action-btn is-wa">
+                                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.42 15.13L2 22l4.99-1.56A9.9 9.9 0 1 0 12.04 2Zm5.75 14.06c-.24.68-1.4 1.3-1.93 1.34-.5.05-1.12.2-3.6-.82-3.02-1.24-4.9-4.34-5.05-4.54-.15-.2-1.2-1.62-1.2-3.1 0-1.47.77-2.2 1.04-2.5.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.68.52.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.75 1.24 1.62 2.01 1.11 1 2.05 1.3 2.34 1.45.29.15.46.13.63-.08.17-.2.73-.85.93-1.14.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z" /></svg>
+                                  WA
+                                </button>
+                              )}
                               <button type="button" onClick={() => shareGuestLink(t)} className="admin-action-btn is-share">Copy</button>
                               <button type="button" onClick={() => openEditGuest(t)} className="admin-action-btn is-edit">Edit</button>
                               {t.rsvp?.[0] && <button type="button" onClick={() => deleteRsvp(t)} className="admin-action-btn is-orange" title="Hapus RSVP dan ucapan">Hapus RSVP</button>}

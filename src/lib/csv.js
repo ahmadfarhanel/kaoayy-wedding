@@ -1,31 +1,50 @@
 import Papa from 'papaparse'
 import { WEDDING } from './config.js'
 
-// Parse CSV/Excel(.csv) file into a guest array.
-// Flexible: recognizes many header-column variations, with fallback to
-// header-less mode (each row = nama,no_wa).
+function rowsToGuests(data) {
+  const rows = []
+  const firstRow = data[0] || []
+  const isHeader = data.length > 0 && /nama|name/i.test(firstRow.join(' '))
+  const body = isHeader ? data.slice(1) : data
+  let nameIndex = 0
+  let phoneIndex = 1
+  if (isHeader) {
+    const nameCol = firstRow.findIndex((cell) => /nama|name/i.test(cell))
+    const phoneCol = firstRow.findIndex((cell) => /wa|phone|telp|hp|whatsapp/i.test(cell))
+    if (nameCol >= 0) nameIndex = nameCol
+    if (phoneCol >= 0) phoneIndex = phoneCol
+  }
+  for (const row of body) {
+    if (!row.length) continue
+    const nama = String(row[nameIndex] ?? '').trim()
+    if (!nama) continue
+    const wa = String(row[phoneIndex] ?? '').replace(/[^0-9]/g, '')
+    rows.push({ nama, wa })
+  }
+  return rows
+}
+
+// Parse CSV/Excel file into a guest array. Phone number is optional (name only is fine).
 export function parseGuestCsv(file) {
+  const isExcel = /\.(xlsx|xls)$/i.test(file.name || '')
+  if (isExcel) {
+    return import('xlsx').then(async ({ read, utils }) => {
+      const buffer = await file.arrayBuffer()
+      const workbook = read(buffer, { type: 'array' })
+      const sheet = workbook.Sheets[workbook.SheetNames[0]]
+      if (!sheet) return []
+      const data = utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' })
+        .map((row) => row.map((cell) => String(cell ?? '').trim()))
+      return rowsToGuests(data)
+    })
+  }
   return new Promise((resolve, reject) => {
     Papa.parse(file, {
-      header: false, // parse every row as array; manual header detection
+      header: false,
       skipEmptyLines: true,
       complete: (res) => {
         const data = (res.data || []).map((r) => Object.values(r).map((v) => String(v ?? '').trim()))
-        const rows = []
-
-        // Detect header: does the first row contain the word "nama"/"name"?
-        const isHeader = data.length > 0 && /nama|name/i.test(data[0].join(' '))
-        const body = isHeader ? data.slice(1) : data
-
-        for (const row of body) {
-          if (!row.length) continue
-          const nama = row[0]
-          if (!nama) continue
-          const wa = (row[1] || row[2] || '').replace(/[^0-9]/g, '')
-          rows.push({ nama, wa })
-        }
-
-        resolve(rows)
+        resolve(rowsToGuests(data))
       },
       error: reject,
     })
