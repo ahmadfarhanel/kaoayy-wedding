@@ -756,7 +756,7 @@ body.is-opened::after {
 .invitation-main .masonry-item,.invitation-main .masonry-item:nth-child(1),.invitation-main .masonry-item:nth-child(2),.invitation-main .masonry-item:nth-child(3),.invitation-main .masonry-item:nth-child(4) { grid-column: span 1; grid-row: span 2; }
 .invitation-main .masonry-item:nth-child(1),.invitation-main .masonry-item:nth-child(4) { grid-row: span 3; }
 
-.invitation-main .editorial-location { display: flex; flex-direction: column; gap: 2.5rem; padding-inline: 1.4rem; text-align: center; }
+.invitation-main .editorial-location { display: flex; flex-direction: column; gap: 2.5rem; padding: 2rem 1.4rem 4rem; text-align: center; }
 .invitation-main .location-copy h2 { font-size: 3.6rem; }
 .invitation-main .location-copy .editorial-link { margin-inline: auto; }
 .invitation-main .location-qr { width: 100%; padding: 2.5rem 0 0; border: 0; border-top: 1px solid rgba(173,125,120,.25); }
@@ -1087,7 +1087,7 @@ body.is-opened::after {
   isolation: isolate;
   min-height: 100svh;
   overflow: hidden;
-  padding: 4.8rem 1rem 6rem;
+  padding: 4.8rem 1rem 2rem;
   color: #731b37;
   background:
     radial-gradient(circle at 50% 12%,rgba(255,255,255,.92),transparent 31%),
