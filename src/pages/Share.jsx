@@ -9,10 +9,11 @@ export default function Share() {
   const [copied, setCopied] = useState('')
   const [error, setError] = useState('')
 
-  const displayName = formatGuestName(name)
-  const slug = slugifyGuestName(name)
+  const DUMMY_NAME = 'Tamu Undangan'
+  const displayName = formatGuestName(name) || DUMMY_NAME
+  const slug = slugifyGuestName(displayName)
   const link = makeLink(slug)
-  const message = fillWaTemplate(DEFAULT_WA_TEMPLATE, displayName || 'Tamu', link)
+  const message = fillWaTemplate(DEFAULT_WA_TEMPLATE, displayName, link)
 
   const copyText = async (text, key) => {
     setError('')
