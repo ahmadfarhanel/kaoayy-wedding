@@ -32,18 +32,15 @@ function slugify(s) {
 
 const DEFAULT_WA_TEMPLATE = `Assalamu’alaikum Warahmatullahi Wabarakatuh.
 
-Kepada Yth. Bapak/Ibu/Saudara/i
-{nama}
+Kepada Yth. Bapak/Ibu/Saudara/i {nama},
 
 Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami:
 
 Rahayu & Farhan
-
 Sabtu, 30 Januari 2027
 Leuwi Asri, Garut
 
-Detail acara dan undangan digital dapat dibuka melalui tautan berikut:
-{link}
+Detail acara dan undangan digital dapat dibuka melalui tautan berikut: {link}
 
 Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
 
