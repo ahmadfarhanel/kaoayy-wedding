@@ -72,8 +72,8 @@ export const WEDDING = {
   // lock links so they don't change even when opened from localhost/admin.
   publicUrl: 'https://rahayufarhan.live',
   schedule: [
-    { time: '08.00', title: 'Akad Nikah' },
-    { time: '11.00 – 13.00', title: 'Ramah Tamah' },
+    { time: '08.00', title: 'Akad Nikah', note: 'Ijab kabul', icon: 'akad', venue: 'Leuwi Asri' },
+    { time: '11.00 – 13.00', title: 'Ramah Tamah', note: 'Ramah tamah tamu undangan', icon: 'ramah-tamah', venue: 'Leuwi Asri' },
   ],
 }
 

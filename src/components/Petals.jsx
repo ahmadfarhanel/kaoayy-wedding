@@ -1,8 +1,11 @@
 import { useMemo } from 'react'
 
 export default function Petals({ count = 16 }) {
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const isCompact = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches
+  const petalCount = isCompact ? Math.min(count, 10) : count
   const petals = useMemo(() =>
-    Array.from({ length: count }).map((_, i) => ({
+    Array.from({ length: petalCount }).map((_, i) => ({
       id: i,
       left: Math.random() * 100,
       size: 6 + Math.random() * 16,
@@ -12,7 +15,9 @@ export default function Petals({ count = 16 }) {
       blur: Math.random() > 0.7,
       round: Math.random() > 0.4, // true=petal, false=dot
     })),
-  [count])
+  [petalCount])
+
+  if (reducedMotion) return null
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[5] overflow-hidden">

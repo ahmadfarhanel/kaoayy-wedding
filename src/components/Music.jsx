@@ -44,7 +44,7 @@ export default function Music() {
   useEffect(() => {
     setActiveYTFrame(frameRef.current)
     return () => setActiveYTFrame(null)
-  })
+  }, [mountYT])
 
   // Listen for direct playWeddingMusic() calls (e.g. if YouTube iframe isn't mounted yet)
   useEffect(() => {

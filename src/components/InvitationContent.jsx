@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import Petals from './Petals.jsx'
@@ -19,14 +19,74 @@ const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 /* ================= INVITATION LENGKAP ================= */
+function Sparkles() {
+  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const compact = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches
+  const count = compact ? 10 : 16
+  const dots = useMemo(() => Array.from({ length: count }).map((_, i) => ({
+    id: i,
+    left: Math.random() * 100,
+    size: 3 + Math.random() * 5,
+    dur: 11 + Math.random() * 12,
+    delay: Math.random() * 12,
+    drift: (Math.random() - .5) * 70,
+    gold: Math.random() > .45,
+  })), [count])
+  if (reduced) return null
+  return (
+    <div className="gold-dust" aria-hidden="true">
+      {dots.map((dot) => (
+        <span
+          key={dot.id}
+          style={{
+            left: `${dot.left}%`,
+            width: dot.size,
+            height: dot.size,
+            '--drift': `${dot.drift}px`,
+            animationDuration: `${dot.dur}s`,
+            animationDelay: `${dot.delay}s`,
+            background: dot.gold ? '#d8b673' : 'rgba(255,255,255,.88)',
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+function ScrollProgress() {
+  const barRef = useRef(null)
+  useEffect(() => {
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const doc = document.documentElement
+      const max = doc.scrollHeight - window.innerHeight
+      const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      if (barRef.current) barRef.current.style.transform = `scaleX(${pct})`
+    }
+    const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+  return <div ref={barRef} className="scroll-progress" aria-hidden="true" />
+}
+
 export default function Invitation({ guest, token }) {
   return (
     <>
+      <ScrollProgress />
       <Petals />
+      <Sparkles />
       <main className="invitation-main">
         {[
           <Hero key="h" guest={guest} />, <Ayah key="a" />, <Couple key="c" />,
-          <MemorySlideshow key="ms" />, <Events key="e" />, <MapsSection key="m" />, <CountdownSection key="t" />,
+          <MemorySlideshow key="ms" />, <Events key="e" />, <MapsSection key="m" />, <QrSection key="q" />, <CountdownSection key="t" />,
           <Gallery key="g" />, <Gift key="gf" />, <WishSection key="w" guest={guest} token={token} />, <Closing key="cl" />,
         ].map((el, i) => <Reveal key={i} delay={i * 0.05}>{el}</Reveal>)}
       </main>
@@ -180,11 +240,12 @@ function CountdownSection() {
   }
   useEffect(() => { const id = setInterval(() => setT(diff()), 1000); return () => clearInterval(id) }, [])
   const cells = [['Hari', t.hari], ['Jam', t.jam], ['Menit', t.menit], ['Detik', t.detik]]
+  const isWeddingDay = t.hari === 0 && t.jam === 0 && t.menit === 0 && t.detik === 0
   return (
     <section id="tanggal" className="editorial-countdown stationery-date-section section-pad text-center relative overflow-hidden">
       <div className="section-inner">
         <header className="date-card-heading">
-          <h2><span>Counting</span><strong>Days</strong></h2>
+          <h2><span>Hitung</span><strong>Mundur</strong></h2>
           <p>Menuju hari bahagia Rahayu &amp; Farhan</p>
         </header>
 
@@ -193,15 +254,22 @@ function CountdownSection() {
           <i className="ornate-corner ornate-tr" aria-hidden="true">❦</i>
           <i className="ornate-corner ornate-bl" aria-hidden="true">❦</i>
           <i className="ornate-corner ornate-br" aria-hidden="true">❦</i>
-          <div className="countdown-line" aria-label="Hitung mundur menuju hari pernikahan">
-            {cells.map(([label, value]) => (
-              <div className="countdown-unit" key={label}>
-                <strong>{String(value).padStart(2, '0')}</strong>
-                <span>{label}</span>
+          {isWeddingDay ? (
+            <p className="countdown-celebrate">Hari ini hari bahagia kami</p>
+          ) : (
+            <>
+              <div className="countdown-line" aria-hidden="true">
+                {cells.map(([label, value]) => (
+                  <div className="countdown-unit" key={label}>
+                    <strong key={value}>{String(value).padStart(2, '0')}</strong>
+                    <span>{label}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer" className="calendar-save-button">
+              <p className="sr-only">Hari bahagia dimulai dalam {t.hari} hari {t.jam} jam {t.menit} menit.</p>
+            </>
+          )}
+          <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer" className="calendar-save-button" aria-label="Tambahkan tanggal pernikahan ke Google Calendar">
             <span aria-hidden="true">▣</span> Tambahkan ke Kalender
           </a>
         </div>
@@ -231,10 +299,10 @@ function Events() {
   return (
     <section className="wedding-timeline-section section-pad">
       <div className="timeline-heading">
-        <h2><span>Wedding</span><strong>Timeline</strong></h2>
-        <p>Sabtu, 30 Januari 2027</p>
+        <h2><span>Rangkaian</span><strong>Acara</strong></h2>
+        <time className="timeline-date" dateTime={WEDDING.date.slice(0, 10)}>{fmtDate(WEDDING.date)}</time>
       </div>
-      <img className="timeline-drapery" src={timelineDrapery} alt="" aria-hidden="true" decoding="async" />
+      <img className="timeline-drapery" src={timelineDrapery} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <div className="timeline-flowers" aria-hidden="true">
         {['left', 'right'].map((side) => (
           <span key={side} className={`motion-flower motion-flower-${side}`}>
@@ -246,10 +314,11 @@ function Events() {
         <div className="timeline-list">
           {WEDDING.schedule.map((item, index) => (
             <Reveal key={item.time} direction={index % 2 === 0 ? 'left' : 'right'} delay={index * .08} className="timeline-entry">
-              <div className="timeline-icon-wrap"><TimelineIcon index={index} /></div>
+              <div className="timeline-icon-wrap"><TimelineIcon index={index} icon={item.icon} /></div>
               <div className="timeline-entry-copy">
-                <time>{item.time} WIB</time>
+                <time dateTime={item.time.match(/^\d{2}\.\d{2}$/) ? `${WEDDING.date.slice(0, 10)}T${item.time.replace('.', ':')}:00+07:00` : undefined}>{item.time} WIB</time>
                 <h3>{item.title}</h3>
+                {(item.note || item.venue) && <small className="timeline-entry-meta">{item.note || item.venue}</small>}
               </div>
             </Reveal>
           ))}
@@ -259,38 +328,67 @@ function Events() {
             <path d="M8 75h344M22 75V58l24-13 24 13v17M34 75V61h24v14M82 75V42l32-22 32 22v33M96 75V48h36v27M104 48V36h20v12M160 75V55h40v20M166 55l14-13 14 13M216 75V47h52v28M222 47l20-18 20 18M232 75V57h20v18M280 75V60l25-15 25 15v15M289 75V62h32v13" />
             <path d="M4 82c45-7 82 8 124 0s77 7 118 0 72 5 110 0" />
           </svg>
-
         </div>
       </div>
     </section>
   )
 }
 
-function TimelineIcon({ index }) {
+function TimelineIcon({ index, icon }) {
   const drawings = [
     <><path key="a" d="M13 48V23h28v25M18 23l9-9 9 9M27 30v18M19 34h5M31 34h5" /><path key="b" d="M43 19c4-4 8 0 4 4-4 4-8-1-4-4ZM46 24v13M40 31h12M44 37l-5 11M48 37l5 11" /></>,
     <><circle key="a" cx="23" cy="31" r="11" /><circle key="b" cx="39" cy="31" r="11" /><path key="c" d="m18 19 5-7 5 7M34 19l5-7 5 7M16 45c8 5 24 5 32 0" /></>,
     <><circle key="a" cx="23" cy="18" r="6" /><circle key="b" cx="40" cy="18" r="6" /><path key="c" d="M14 49c1-15 3-23 9-23s8 8 9 23M31 49c1-15 3-23 9-23s8 8 10 23M24 32l7 6 8-6" /></>,
     <><rect key="a" x="11" y="20" width="42" height="29" rx="4" /><circle key="b" cx="32" cy="35" r="9" /><path key="c" d="M19 20l4-7h18l4 7M16 27h5M32 31v8M28 35h8" /></>,
   ]
-  return <svg viewBox="0 0 64 64" aria-hidden="true">{drawings[index % drawings.length]}</svg>
+  const iconIndex = { akad: 1, 'ramah-tamah': 2 }[icon] ?? index
+  return <svg viewBox="0 0 64 64" aria-hidden="true">{drawings[iconIndex % drawings.length]}</svg>
 }
 
 /* ================= MAPS ================= */
 function MapsSection() {
   return (
-    <section className="editorial-location section-pad">
-      <div className="location-copy"><p className="section-kicker">Lokasi acara</p><h2>{WEDDING.location}</h2><p>{WEDDING.courtesy}</p><address>{WEDDING.address}</address>
-      <a href={WEDDING.mapsUrl} target="_blank" rel="noreferrer" className="editorial-link">Buka Google Maps <span>→</span></a></div>
-      <div className="location-qr"><div className="qr-location mx-auto">
-        <Suspense fallback={<span className="qr-loading" aria-hidden="true" />}>
-          <LazyQRCode value={WEDDING.mapsUrl} size={150} level="H" bgColor="#fffdf8" fgColor="#3f2628" marginSize={1} />
-        </Suspense>
-        <span className="qr-monogram">R&amp;F</span>
+    <section id="lokasi" className="location-exclusive section-pad">
+      <div className="location-exclusive-inner">
+        <article className="location-map-card">
+          <span className="location-map-pin" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" />
+              <circle cx="12" cy="10" r="2.6" />
+            </svg>
+          </span>
+          <p className="section-kicker">Lokasi Acara</p>
+          <h2>{WEDDING.location}</h2>
+          <i className="location-heading-ornament" aria-hidden="true">❦</i>
+          <div className="location-route" aria-hidden="true"><i /><span>✦</span><i /></div>
+          <p className="location-plaque-label">Alamat</p>
+          <address className="location-plaque-address">{WEDDING.address}</address>
+          <a href={WEDDING.mapsUrl} target="_blank" rel="noreferrer" className="location-map-button">
+            Buka Google Maps <span aria-hidden="true">→</span>
+          </a>
+          <div className="location-map-scene">
+            <SectionIllustration variant="location" />
+          </div>
+        </article>
       </div>
-      <p className="mt-3 text-[10px] uppercase tracking-[.2em] text-[var(--gold)]">Pindai untuk petunjuk arah</p>
+    </section>
+  )
+}
+
+function QrSection() {
+  return (
+    <section className="location-qr-section section-pad">
+      <div className="location-qr-inner">
+        <header className="qr-section-heading">
+          <p className="section-kicker">Petunjuk Arah</p>
+          <h2>Pindai Lokasi</h2>
+        </header>
+        <div className="qr-location">
+          <Suspense fallback={<span className="qr-loading" aria-hidden="true" />}>
+            <LazyQRCode value={WEDDING.mapsUrl} size={180} level="H" bgColor="#fffdf8" fgColor="#3f2628" marginSize={2} />
+          </Suspense>
+        </div>
       </div>
-      <SectionIllustration variant="location" />
     </section>
   )
 }
@@ -302,13 +400,30 @@ function Gallery() {
   const [active, setActive] = useState(0)
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const [showAll, setShowAll] = useState(false)
+  const [nearGallery, setNearGallery] = useState(false)
   const [paused, setPaused] = useState(false)
   const thumbStripRef = useRef(null)
   const touchStartX = useRef(null)
+  const viewAllRef = useRef(null)
+  const closeGridRef = useRef(null)
+  const sectionRef = useRef(null)
 
   const total = photos.length
   const show = (index) => setActive((index + total) % total)
   const moveLightbox = (step) => setLightboxIndex((current) => (current === null ? null : (current + step + total) % total))
+
+  useEffect(() => {
+    const element = sectionRef.current
+    if (!element) return undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearGallery(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '700px 0px' })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     if (paused || lightboxIndex !== null || showAll || total < 2) return undefined
@@ -325,13 +440,18 @@ function Gallery() {
   }, [active])
 
   useEffect(() => {
+    if (!showAll) return
+    closeGridRef.current?.focus()
+  }, [showAll])
+
+  useEffect(() => {
     if (lightboxIndex === null && !showAll) return undefined
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         if (lightboxIndex !== null) setLightboxIndex(null)
-        else setShowAll(false)
+        else { setShowAll(false); viewAllRef.current?.focus() }
       } else if (lightboxIndex !== null && event.key === 'ArrowRight') {
         setLightboxIndex((current) => (current === null ? null : (current + 1) % total))
       } else if (lightboxIndex !== null && event.key === 'ArrowLeft') {
@@ -358,7 +478,7 @@ function Gallery() {
   const progressPct = total > 0 ? ((active + 1) / total) * 100 : 0
 
   return (
-    <section id="galeri" className="section-pad theme-mist">
+    <section id="galeri" ref={sectionRef} className="section-pad theme-mist">
       <div className="section-inner">
         <p className="section-kicker text-center">Momen yang terabadikan</p>
         <h2 className="section-title mt-4 text-center">Galeri Kisah Kami</h2>
@@ -373,7 +493,7 @@ function Gallery() {
             onTouchEnd={handleTouchEnd}
           >
             {photos.map((src, i) => {
-              const shouldMount = i === active || i === prevIndex || i === nextIndex
+              const shouldMount = nearGallery || i === active || i === prevIndex || i === nextIndex
               return (
                 <button
                   key={`${src}-${i}`}
@@ -387,7 +507,7 @@ function Gallery() {
                     <img
                       src={src}
                       alt={`Momen prewedding ${i + 1}`}
-                      loading={i === active ? 'eager' : 'lazy'}
+                      loading={nearGallery ? 'eager' : i === active ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                   )}
@@ -419,13 +539,13 @@ function Gallery() {
                 onClick={() => show(i)}
                 aria-label={`Pilih momen ${i + 1}`}
               >
-                <img src={src} alt="" loading="lazy" decoding="async" />
+                <img src={src} alt="" loading="eager" decoding="async" />
               </button>
             ))}
           </div>
 
           <div className="gallery-actions">
-            <button type="button" className="gallery-view-all" onClick={() => setShowAll(true)}>
+            <button ref={viewAllRef} type="button" className="gallery-view-all" onClick={() => setShowAll(true)}>
               Lihat Semua Foto ({total})
             </button>
           </div>
@@ -441,7 +561,7 @@ function Gallery() {
                 <p className="section-kicker">Koleksi lengkap</p>
                 <h3>{total} Momen Prewedding</h3>
               </div>
-              <button type="button" className="gallery-modal-close" onClick={() => setShowAll(false)} aria-label="Tutup galeri">&times;</button>
+              <button ref={closeGridRef} type="button" className="gallery-modal-close" onClick={() => { setShowAll(false); viewAllRef.current?.focus() }} aria-label="Tutup galeri">&times;</button>
             </div>
             <div className="gallery-grid-body">
               {thumbs.map((src, i) => (
@@ -457,7 +577,7 @@ function Gallery() {
 
                   aria-label={`Buka foto ${i + 1}`}
                 >
-                  <img src={src} alt={`Momen prewedding ${i + 1}`} loading="lazy" decoding="async" />
+                  <img src={src} alt={`Momen prewedding ${i + 1}`} loading="eager" decoding="async" />
                   <span>{String(i + 1).padStart(2, '0')}</span>
                 </button>
               ))}
@@ -553,21 +673,105 @@ function Gift() {
 
 /* ================= UCAPAN & DOA ================= */
 const MAX_WISH_PER_GUEST = 2
-function WishSection({ guest, token }) {
+const WISH_COOLDOWN_SECONDS = 30
+const WISH_PAGE_SIZE = 10
 
+function WishCard({ wish, status, isNew }) {
+  const [expanded, setExpanded] = useState(false)
+  const [isLong, setIsLong] = useState(false)
+  const messageRef = useRef(null)
+  const createdAt = wish.created_at
+    ? new Date(wish.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+    : null
+
+  useEffect(() => {
+    if (expanded) return undefined
+    const el = messageRef.current
+    if (!el) return undefined
+    const check = () => setIsLong(el.scrollHeight > el.clientHeight + 2 || (wish.pesan?.length ?? 0) > 150)
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [wish.pesan, expanded])
+
+  return (
+    <div className={`wish-card wish-enter${isNew ? ' is-new' : ''}`}>
+      <span className="wish-avatar" aria-hidden="true">{wish.nama?.trim()?.[0]?.toUpperCase() || '?'}</span>
+      <div className="wish-body">
+        <div className="wish-top">
+          <p className="wish-name">{wish.nama}</p>
+          {createdAt && <time className="wish-date" dateTime={wish.created_at}>{createdAt}</time>}
+        </div>
+        {status && (
+          <span className={`wish-status ${status === 'hadir' ? 'is-present' : 'is-absent'}`}>
+            {status === 'hadir' ? 'InsyaAllah hadir' : 'Berhalangan hadir'}
+          </span>
+        )}
+        <p ref={messageRef} className={`wish-message${!expanded && isLong ? ' is-clamped' : ''}`}>“{wish.pesan}”</p>
+        {isLong && (
+          <button type="button" className="wish-toggle" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>
+            {expanded ? 'Tutup' : 'Baca selengkapnya'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function WishSection({ guest, token }) {
   const [nama, setNama] = useState(guest || '')
   const [pesan, setPesan] = useState('')
   const [hadir, setHadir] = useState('')
   const [wishes, setWishes] = useState([])
-  const [hasMoreWishes, setHasMoreWishes] = useState(true)
+  const [totalWishes, setTotalWishes] = useState(null)
+  const [page, setPage] = useState(0)
   const [loadingMoreWishes, setLoadingMoreWishes] = useState(false)
+  const [wishFilter, setWishFilter] = useState('semua')
+  const [wishOrder, setWishOrder] = useState('baru')
   const [attendance, setAttendance] = useState({})
   const [sending, setSending] = useState(false)
   const sendingRef = useRef(false)
-  const lastSubmitRef = useRef(0)
   const [wishMsg, setWishMsg] = useState(null) // {ok,text}
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [cooldown, setCooldown] = useState(0)
+  const [newWishId, setNewWishId] = useState(null)
+  const newWishTimerRef = useRef(null)
+  const wishIdsRef = useRef(new Set())
+  const pageRef = useRef(0)
 
   const wishesScrollRef = useRef(null)
+
+  useEffect(() => {
+    pageRef.current = page
+    wishIdsRef.current = new Set(wishes.map((item) => item.id))
+  }, [wishes, page])
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined
+    const id = window.setTimeout(() => setCooldown((value) => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(id)
+  }, [cooldown])
+
+  useEffect(() => () => window.clearTimeout(newWishTimerRef.current), [])
+
+  const clearError = (key) => {
+    setFieldErrors((current) => {
+      if (!current[key]) return current
+      const next = { ...current }
+      delete next[key]
+      return next
+    })
+  }
+
+  const highlightWish = (id) => {
+    setNewWishId(id)
+    window.clearTimeout(newWishTimerRef.current)
+    newWishTimerRef.current = window.setTimeout(() => setNewWishId(null), 5000)
+  }
+
+  const scrollToWishes = () => {
+    window.requestAnimationFrame(() => wishesScrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   useEffect(() => {
     let supabase
@@ -576,48 +780,63 @@ function WishSection({ guest, token }) {
     getSupabase().then((client) => {
       if (!client || cancelled) return
       supabase = client
-      supabase.from('ucapan').select('*').order('created_at', { ascending: false }).range(0, 9)
+      supabase.from('ucapan').select('*').order('created_at', { ascending: false }).limit(WISH_PAGE_SIZE)
         .then(({ data, error }) => {
           if (cancelled || error || !data) return
           setWishes(data)
-          setHasMoreWishes(data.length === 10)
+        })
+      supabase.from('ucapan').select('id', { count: 'exact', head: true })
+        .then(({ count }) => {
+          if (!cancelled && typeof count === 'number') setTotalWishes(count)
         })
 
       channel = supabase.channel('ucapan-live')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ucapan' }, ({ new: wish }) => {
-          setWishes((current) => current.some((item) => item.id === wish.id) ? current : [wish, ...current].slice(0, 50))
+          if (wishIdsRef.current.has(wish.id)) return
+          wishIdsRef.current.add(wish.id)
+          setTotalWishes((current) => (current === null ? current : current + 1))
+          if (pageRef.current !== 0) return
+          setWishes((current) => (current.some((item) => item.id === wish.id) ? current : [wish, ...current].slice(0, WISH_PAGE_SIZE)))
         })
         .subscribe()
     })
     return () => { cancelled = true; if (supabase && channel) supabase.removeChannel(channel) }
   }, [])
 
-  const loadMoreWishes = async () => {
-    if (loadingMoreWishes || !hasMoreWishes) return
+  const goToPage = async (nextPage) => {
+    if (nextPage < 0 || loadingMoreWishes || nextPage === page) return
     setLoadingMoreWishes(true)
     const supabase = await getSupabase()
-    const { data, error } = await supabase.from('ucapan').select('*').order('created_at', { ascending: false }).range(wishes.length, wishes.length + 9)
-    if (!error && data) {
-      setWishes((current) => [...current, ...data.filter((item) => !current.some((existing) => existing.id === item.id))])
-      setHasMoreWishes(data.length === 10)
+    if (supabase) {
+      const from = nextPage * WISH_PAGE_SIZE
+      const { data, error } = await supabase
+        .from('ucapan')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .range(from, from + WISH_PAGE_SIZE - 1)
+      if (!error && data && data.length > 0) {
+        setWishes(data)
+        setPage(nextPage)
+        scrollToWishes()
+      }
     }
     setLoadingMoreWishes(false)
   }
 
   const send = async (e) => {
-
     e.preventDefault()
     const nm = nama.trim().slice(0, 60)
     const msg = pesan.trim().slice(0, 300)
+    const errors = {}
+    if (!nm) errors.nama = 'Nama wajib diisi.'
+    if (!hadir) errors.hadir = 'Pilih salah satu konfirmasi kehadiran.'
+    if (!msg) errors.pesan = 'Ucapan dan doa wajib diisi.'
+    else if (pesan.trim().length > 300) errors.pesan = 'Ucapan maksimal 300 karakter.'
+    setFieldErrors(errors)
     setWishMsg(null)
-    if (!nm || !msg) return
+    if (Object.keys(errors).length > 0) return
 
-    if (sendingRef.current) return
-    if (Date.now() - lastSubmitRef.current < 30000) {
-      setWishMsg({ ok: false, text: 'Tunggu 30 detik sebelum mengirim ucapan berikutnya.' })
-      return
-    }
-    lastSubmitRef.current = Date.now()
+    if (sendingRef.current || cooldown > 0) return
     sendingRef.current = true
     const supabase = await getSupabase()
     if (supabase) {
@@ -640,87 +859,175 @@ function WishSection({ guest, token }) {
         if (error) throw error
         setWishes((current) => current.some((item) => item.id === insertedWish.id)
           ? current
-          : [insertedWish, ...current].slice(0, 50))
-        window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
+          : [insertedWish, ...current].slice(0, WISH_PAGE_SIZE))
+        setPage(0)
+        if (!wishIdsRef.current.has(insertedWish.id)) {
+          wishIdsRef.current.add(insertedWish.id)
+          setTotalWishes((current) => (current === null ? current : current + 1))
+        }
+        highlightWish(insertedWish.id)
+        scrollToWishes()
 
         if (hadir) setAttendance((current) => ({ ...current, [nm.toLowerCase()]: hadir }))
 
-        setWishMsg({ ok: true, text: 'Ucapan terkirim dan langsung tampil. Terima kasih 🙏' })
+        setWishMsg({ ok: true, text: 'Ucapan terkirim dan langsung tampil. Terima kasih.' })
+        setCooldown(WISH_COOLDOWN_SECONDS)
+        setNama('')
+        setPesan('')
+        setHadir('')
       } catch (err) {
         setWishMsg({ ok: false, text: 'Gagal mengirim: ' + err.message })
-
       }
       setSending(false)
     }
     window.setTimeout(() => { sendingRef.current = false }, 1000)
     if (!supabase) {
-
-      setWishes((w) => [{ nama: nm, pesan: msg, created_at: new Date().toISOString() }, ...w])
-      window.requestAnimationFrame(() => wishesScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }))
+      const localWish = { id: `local-${Date.now()}`, nama: nm, pesan: msg, status: hadir || null, created_at: new Date().toISOString() }
+      setWishes((w) => [localWish, ...w].slice(0, WISH_PAGE_SIZE))
+      setPage(0)
+      setTotalWishes((current) => (current === null ? current : current + 1))
+      highlightWish(localWish.id)
+      scrollToWishes()
+      setPesan('')
+      setHadir('')
+      setCooldown(WISH_COOLDOWN_SECONDS)
+      setWishMsg({ ok: true, text: 'Ucapan terkirim dan langsung tampil. Terima kasih.' })
     }
-    setPesan('')
   }
 
-  const input = 'guestbook-input w-full px-4 py-3.5 text-sm'
+  const input = 'guestbook-input w-full'
+  const charCount = pesan.length
+  const counterClass = charCount >= 300 ? 'is-max' : charCount >= 240 ? 'is-warn' : ''
+  const submitLabel = sending ? 'Mengirim…' : cooldown > 0 ? `Tunggu ${cooldown} detik` : 'Kirim Ucapan'
+  const pagePool = wishes
+  const wishesWithStatus = pagePool.map((wish) => ({
+    wish,
+    status: wish.status || attendance[wish.nama?.trim().toLowerCase()],
+  }))
+  const visibleWishes = wishesWithStatus.filter((item) => wishFilter === 'semua' || item.status === wishFilter)
+  const sortedWishes = wishOrder === 'baru' ? visibleWishes : [...visibleWishes].reverse()
+  const totalPages = totalWishes !== null ? Math.max(1, Math.ceil(totalWishes / WISH_PAGE_SIZE)) : null
+  const hasNextPage = totalPages !== null ? page + 1 < totalPages : wishes.length === WISH_PAGE_SIZE
+  const countLabel = totalWishes ?? wishes.length
   return (
     <section id="ucapan" className="guestbook-section section-pad">
       <div className="section-inner">
-        <div className="text-center max-w-2xl mx-auto">
+        <div className="text-center guestbook-intro">
           <p className="section-kicker">Buku tamu</p>
           <h2 className="section-title mt-4">Ucapan &amp; Doa</h2>
-          <p className="font-display text-xl italic mt-5 text-[var(--ink)]/60">Tuliskan doa terbaik untuk mengiringi langkah baru kami.</p>
-          <div className="guestbook-count mt-6"><span>♡</span> {wishes.length} ucapan penuh kasih</div>
+          <span className="guestbook-ornament" aria-hidden="true"><i />❦<i /></span>
+          <p className="guestbook-intro-lead">Tuliskan doa terbaik untuk mengiringi langkah baru kami.</p>
+          <p className="guestbook-intro-note">Konfirmasi kehadiranmu di bawah ya</p>
+          <div className="guestbook-count mt-6"><span>♡</span> {countLabel} ucapan penuh kasih</div>
         </div>
 
-        <div className="guestbook-layout mt-12">
-          <form onSubmit={send} className="guestbook-form">
+        <div className="guestbook-layout">
+          <form onSubmit={send} className="guestbook-form" noValidate>
             <div className="guestbook-form-heading">
-              <span className="guestbook-feather">✦</span>
-              <div><p className="font-display text-2xl text-[var(--accent)]">Tinggalkan Pesan</p><p className="text-xs mt-1 opacity-50">Kehadiran dan doa Anda sangat berarti bagi kami.</p></div>
+              <span className="guestbook-feather" aria-hidden="true">✦</span>
+              <div>
+                <p className="guestbook-form-title">Tinggalkan Ucapan</p>
+                <p className="guestbook-form-desc">Kehadiran dan doa Anda sangat berarti bagi kami.</p>
+              </div>
             </div>
             <label className="guestbook-field">
               <span>Nama Anda</span>
-              <input className={input} placeholder="Tuliskan nama lengkap" maxLength={60} value={nama} onChange={(e) => setNama(e.target.value)} required />
+              <input
+                className={`${input}${fieldErrors.nama ? ' has-error' : ''}`}
+                placeholder="Tuliskan nama lengkap"
+                maxLength={60}
+                value={nama}
+                onChange={(e) => { setNama(e.target.value); clearError('nama') }}
+                autoComplete="name"
+                autoCapitalize="words"
+                inputMode="text"
+                aria-required="true"
+                aria-invalid={Boolean(fieldErrors.nama)}
+                aria-describedby={fieldErrors.nama ? 'wish-nama-error' : undefined}
+              />
+              {fieldErrors.nama && <p id="wish-nama-error" className="field-error">{fieldErrors.nama}</p>}
             </label>
-            <fieldset className="guestbook-field">
-              <legend>Konfirmasi Kehadiran</legend>
+            <fieldset className={`guestbook-field${fieldErrors.hadir ? ' has-error' : ''}`} aria-required="true">
+              <legend>Konfirmasi Kehadiran <small>(Wajib)</small></legend>
               <div className="attendance-options">
-                <button type="button" onClick={() => setHadir('hadir')} className={hadir === 'hadir' ? 'selected' : ''}><span>✓</span> InsyaAllah Hadir</button>
-                <button type="button" onClick={() => setHadir('tidak')} className={hadir === 'tidak' ? 'selected' : ''}><span>×</span> Berhalangan</button>
+                <button type="button" aria-pressed={hadir === 'hadir'} onClick={() => { setHadir('hadir'); clearError('hadir') }} className={hadir === 'hadir' ? 'selected' : ''}><span>✓</span> InsyaAllah Hadir</button>
+                <button type="button" aria-pressed={hadir === 'tidak'} onClick={() => { setHadir('tidak'); clearError('hadir') }} className={hadir === 'tidak' ? 'selected' : ''}><span>×</span> Berhalangan</button>
               </div>
+              {fieldErrors.hadir && <p id="wish-hadir-error" className="field-error" role="alert">{fieldErrors.hadir}</p>}
             </fieldset>
             <label className="guestbook-field">
               <span>Ucapan dan Doa</span>
               <div className="relative">
-                <textarea className={`${input} resize-none`} rows={5} maxLength={300} placeholder="Tuliskan pesan hangat untuk kedua mempelai…" value={pesan} onChange={(e) => setPesan(e.target.value)} required />
-                <small className="character-count">{pesan.length}/300</small>
+                <textarea
+                  className={`${input} resize-none${fieldErrors.pesan ? ' has-error' : ''}`}
+                  rows={5}
+                  maxLength={300}
+                  placeholder="Tuliskan pesan hangat untuk kedua mempelai…"
+                  value={pesan}
+                  onChange={(e) => { setPesan(e.target.value); clearError('pesan') }}
+                  inputMode="text"
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.pesan)}
+                  aria-describedby={`wish-char-count${fieldErrors.pesan ? ' wish-pesan-error' : ''}`}
+                />
+                <small id="wish-char-count" className={`character-count ${counterClass}`}>{charCount}/300</small>
               </div>
+              {fieldErrors.pesan && <p id="wish-pesan-error" className="field-error">{fieldErrors.pesan}</p>}
             </label>
-            <button disabled={sending} className="guestbook-submit disabled:opacity-60">
-              <span>{sending ? 'Mengirim…' : 'Kirim Ucapan'}</span><i aria-hidden="true">→</i>
+            <button disabled={sending || cooldown > 0} className="guestbook-submit disabled:opacity-60">
+              <span>{submitLabel}</span><i aria-hidden="true">→</i>
             </button>
-            {wishMsg && <p className={`wish-alert alert-enter ${wishMsg.ok ? 'success' : 'error'}`}>{wishMsg.text}</p>}
+            {wishMsg && <p role="status" aria-live="polite" className={`wish-alert alert-enter ${wishMsg.ok ? 'success' : 'error'}`}>{wishMsg.text}</p>}
           </form>
 
-           <div className="guestbook-wishes">
-             <div className="wishes-heading"><div><p className="font-display text-2xl text-[var(--accent)]">Doa dari Tamu</p><p className="text-xs opacity-45 mt-1">Diperbarui secara langsung</p></div><span className="live-badge"><i /> Live</span></div>
+          <div className="guestbook-wishes">
+            <div className="wishes-heading">
+              <div>
+                <p className="wishes-title">Doa dari Tamu</p>
+                <p className="wishes-subtitle">Diperbarui secara langsung</p>
+              </div>
+              <span className="live-badge"><i /> Live</span>
+            </div>
+
+            <div className="wishes-toolbar">
+              <div className="wish-filters" role="group" aria-label="Saring ucapan">
+                {[['semua', 'Semua'], ['hadir', 'Hadir'], ['tidak', 'Berhalangan']].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`wish-filter${wishFilter === key ? ' is-active' : ''}`}
+                    aria-pressed={wishFilter === key}
+                    onClick={() => setWishFilter(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="wish-sort"
+                onClick={() => setWishOrder((order) => (order === 'baru' ? 'lama' : 'baru'))}
+                aria-label="Ubah urutan ucapan"
+              >
+                {wishOrder === 'baru' ? 'Terbaru' : 'Terlama'} <span aria-hidden="true">{wishOrder === 'baru' ? '↓' : '↑'}</span>
+              </button>
+            </div>
 
             <div ref={wishesScrollRef} className="wishes-scroll">
-              {wishes.map((w, i) => (
-                <div key={w.id || i} className="wish-card wish-enter p-5 text-left flex gap-3">
-                  <span className="wish-avatar">{w.nama?.trim()?.[0]?.toUpperCase() || '?'}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex justify-between gap-3"><p className="font-semibold text-[var(--accent)]">{w.nama}</p>{w.created_at && <time className="text-[10px] opacity-40">{new Date(w.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</time>}</div>
-                    {(w.status || attendance[w.nama?.trim().toLowerCase()]) && <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wider text-[var(--gold)]">{(w.status || attendance[w.nama.trim().toLowerCase()]) === 'hadir' ? 'InsyaAllah hadir' : 'Berhalangan hadir'}</span>}
-                    <p className="mt-2 text-sm leading-6 opacity-75 break-words">“{w.pesan}”</p>
-
-                  </div>
-                </div>
+              {pagePool.length === 0 && <div className="empty-wishes"><span>♡</span><p>Belum ada ucapan.<br />Jadilah yang pertama memberikan doa.</p></div>}
+              {pagePool.length > 0 && sortedWishes.length === 0 && <div className="empty-wishes empty-wishes-compact"><span>♡</span><p>Belum ada ucapan dengan status ini di halaman ini.</p></div>}
+              {sortedWishes.map(({ wish, status }, i) => (
+                <WishCard key={wish.id || i} wish={wish} status={status} isNew={wish.id === newWishId} />
               ))}
-               {wishes.length === 0 && <div className="empty-wishes"><span>♡</span><p>Belum ada ucapan.<br />Jadilah yang pertama memberikan doa.</p></div>}
-               {hasMoreWishes && wishes.length > 0 && <button type="button" onClick={loadMoreWishes} className="load-more-wishes">{loadingMoreWishes ? 'Memuat…' : 'Lihat ucapan sebelumnya'}</button>}
-             </div>
-
+              {(page > 0 || hasNextPage) && (
+                <div className="wishes-pager">
+                  <button type="button" className="wishes-pager-btn" disabled={page === 0 || loadingMoreWishes} onClick={() => goToPage(page - 1)}>← Lebih baru</button>
+                  <span className="wishes-pager-info" aria-live="polite">Hal {page + 1}{totalPages ? ` dari ${totalPages}` : ''}</span>
+                  <button type="button" className="wishes-pager-btn" disabled={!hasNextPage || loadingMoreWishes} onClick={() => goToPage(page + 1)}>{loadingMoreWishes ? 'Memuat…' : 'Lebih lama →'}</button>
+                </div>
+              )}
+              {pagePool.length > 2 && <button type="button" className="wishes-back-top" onClick={scrollToWishes}>Kembali ke atas</button>}
+            </div>
           </div>
         </div>
         <SectionIllustration variant="wishes" />
@@ -733,7 +1040,7 @@ function WishSection({ guest, token }) {
 function Closing() {
   return (
     <section className="editorial-closing text-white">
-      <img src={WEDDING.heroPhoto} alt="Rahayu dan Farhan" loading="lazy" />
+      <img src={WEDDING.heroPhoto} alt="Rahayu dan Farhan" loading="lazy" decoding="async" />
       <div className="closing-overlay" />
       <div className="closing-content">
       <p className="section-kicker text-[#dfc28b]">Dengan cinta dan syukur</p>

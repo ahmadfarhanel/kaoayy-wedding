@@ -48,9 +48,15 @@ const drawings = {
   ),
   location: (
     <>
-      <path d="M71 82h178M91 82V49l69-36 69 36v33M112 82V52h96v30M143 82V58h34v24" />
-      <path d="M160 13v21m-8-11h16M59 89c34-6 62 7 96 0s65 7 106 0" />
-      <path d="M251 24c0-11 9-19 19-19s19 8 19 19c0 14-19 31-19 31s-19-17-19-31Z" /><circle cx="270" cy="24" r="6" />
+      <rect x="95" y="45" width="130" height="45" rx="6" />
+      <path d="M95 45l65-20 65 20" />
+      <path d="M115 60h25v30h-25zM155 60h25v30h-25zM195 60h25v30h-25z" />
+      <path d="M155 45v-10h25v10" />
+      <path d="M70 90c30-8 60-12 90-9s60 10 90 8 60-6 90-2" />
+      <circle cx="60" cy="25" r="5" /><circle cx="260" cy="25" r="5" />
+      <path d="M75 70l12-8 12 8M225 68l15-10 15 10" />
+      <path d="M260 15c-8 0-15 7-15 15 0 12 15 25 15 25s15-13 15-25c0-8-7-15-15-15Z" />
+      <circle cx="260" cy="30" r="5" />
     </>
   ),
   gallery: (
@@ -135,15 +141,6 @@ const details = {
       <circle cx="160" cy="57" r="14" /><path d="M160 48v10l7 5" />
     </>
   ),
-  location: (
-    <>
-      <path d="M101 44h118M122 45v37m76-37v37M128 57h10m-10 10h10m44-10h10m-10 10h10" />
-      <path d="M79 82V63l-12-7-12 7v19m186 0V63l12-7 12 7v19M64 60v-9m192 9v-9" />
-      <path d="M177 89c19-12 40-17 64-15 13 1 22-3 29-12" strokeDasharray="3 4" />
-      <path d="M45 47c6-9 13-14 23-15m207 15c-6-9-13-14-23-15" />
-      <circle cx="48" cy="28" r="3" /><circle cx="275" cy="28" r="2" />
-    </>
-  ),
   gallery: (
     <>
       <path d="M68 16c62-11 124-11 185 1M103 19v9m108-10v8" />
@@ -186,7 +183,10 @@ export default function SectionIllustration({ variant, className = '' }) {
 
   return (
     <div className={`section-illustration section-illustration-${variant} ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 320 100" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 320 120" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+        <g className="illustration-base">
+          <rect x="0" y="95" width="320" height="5" fill="currentColor" opacity="0.1" />
+        </g>
         <g className="illustration-primary">{drawing}</g>
         <g className="illustration-details">{details[variant]}</g>
       </svg>
