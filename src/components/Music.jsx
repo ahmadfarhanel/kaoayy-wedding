@@ -14,7 +14,7 @@ function youtubeId(url = '') {
   return url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^?&/]+)/)?.[1] || null
 }
 
-export default function Music() {
+export default function Music({ hidden = false }) {
   const videoId = youtubeId(WEDDING.musicUrl)
   const [playing, setPlaying] = useState(false)
   const [mountYT, setMountYT] = useState(false)
@@ -160,7 +160,7 @@ export default function Music() {
           className="fixed w-8 h-8 -left-16 bottom-0 opacity-0 pointer-events-none"
         />
       )}
-      <div className="music-control fixed bottom-24 right-5 z-40 flex items-center gap-2">
+      <div className={`music-control fixed bottom-24 right-5 z-40 flex items-center gap-2 ${hidden ? 'is-hidden' : ''}`} aria-hidden={hidden || undefined}>
         <span className="music-label hidden sm:block">
           <small>{playing ? 'Sedang diputar' : 'Musik latar'}</small>
           <strong>{WEDDING.musicTitle || 'A Thousand Years'}</strong>
@@ -168,6 +168,7 @@ export default function Music() {
         <button
           type="button"
           onClick={toggle}
+          tabIndex={hidden ? -1 : 0}
           aria-label={playing ? 'Jeda musik' : 'Putar musik'}
           aria-pressed={playing}
           className={`w-[52px] h-[52px] rounded-full bg-[var(--accent)] text-white text-xl shadow-lg transition-opacity border border-white/20 ${playing ? 'music-playing' : 'opacity-75'}`}
