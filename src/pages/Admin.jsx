@@ -48,6 +48,10 @@ export default function Admin() {
   const [guestStatus, setGuestStatus] = useState('semua')
   const [guestSort, setGuestSort] = useState('terbaru')
   const [waPreview, setWaPreview] = useState(null)
+  const [editGuest, setEditGuest] = useState(null)
+  const [editNama, setEditNama] = useState('')
+  const [editWa, setEditWa] = useState('')
+  const [savingEdit, setSavingEdit] = useState(false)
 
   // Check admin session from Supabase Auth
   useEffect(() => {
@@ -141,16 +145,7 @@ export default function Admin() {
   }
 
   const shareGuest = async (guest) => {
-    let phone = normalizePhone(guest.wa)
-    if (!phone) {
-      const input = window.prompt(`Nomor WhatsApp ${guest.nama} belum diisi. Masukkan nomor (contoh: 08123456789):`)
-      if (input === null) return
-      phone = normalizePhone(input)
-      if (!phone) return setMsg('Nomor WhatsApp tidak valid.')
-      const { error } = await supabase.from('tamu').update({ wa: phone }).eq('token', guest.token)
-      if (error) return setMsg('Gagal menyimpan nomor WhatsApp: ' + error.message)
-      setTamu((current) => current.map((item) => (item.token === guest.token ? { ...item, wa: phone } : item)))
-    }
+    const phone = normalizePhone(guest.wa)
     const link = makeLink(guest.token)
     const message = waTemplate.replaceAll('{nama}', guest.nama).replaceAll('{link}', link)
     setWaPreview({ guest, phone, link, message })
@@ -158,11 +153,73 @@ export default function Admin() {
 
   const confirmWaShare = () => {
     if (!waPreview) return
-    const url = `https://wa.me/${waPreview.phone}?text=${encodeURIComponent(waPreview.message)}`
+    const url = waPreview.phone
+      ? `https://wa.me/${waPreview.phone}?text=${encodeURIComponent(waPreview.message)}`
+      : `https://wa.me/?text=${encodeURIComponent(waPreview.message)}`
     const opened = window.open(url, '_blank', 'noopener,noreferrer')
     if (!opened) window.location.href = url
     setMsg(`Membuka WhatsApp untuk ${waPreview.guest.nama}.`)
     setWaPreview(null)
+  }
+
+  const copyText = async (text) => {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+    const area = document.createElement('textarea')
+    area.value = text
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(area)
+    return ok
+  }
+
+  const copyWaLink = async () => {
+    if (!waPreview) return
+    try {
+      const ok = await copyText(waPreview.link)
+      setMsg(ok ? 'Link undangan berhasil disalin.' : 'Gagal menyalin link. Salin manual dari kotak link di atas.')
+    } catch {
+      setMsg('Gagal menyalin link. Salin manual dari kotak link di atas.')
+    }
+  }
+
+  const shareGuestLink = async (guest) => {
+    const link = makeLink(guest.token)
+    const message = waTemplate.replaceAll('{nama}', guest.nama).replaceAll('{link}', link)
+    try {
+      const ok = await copyText(message)
+      setMsg(ok ? `Pesan undangan untuk ${guest.nama} disalin — tempel di WhatsApp/chat.` : 'Gagal menyalin pesan undangan.')
+    } catch {
+      setMsg('Gagal menyalin pesan. Salin link manual dari menu Edit.')
+    }
+  }
+
+  const openEditGuest = (guest) => {
+    setEditGuest(guest)
+    setEditNama(guest.nama || '')
+    setEditWa(guest.wa || '')
+  }
+
+  const saveGuestEdit = async (event) => {
+    event.preventDefault()
+    if (!editGuest) return
+    const nama = editNama.trim()
+    if (!nama) return setMsg('Nama tamu wajib diisi.')
+    const wa = editWa.trim() ? normalizePhone(editWa) : ''
+    setSavingEdit(true)
+    const { data: updated, error } = await supabase.from('tamu').update({ nama, wa }).eq('token', editGuest.token).select('id')
+    setSavingEdit(false)
+    if (error) return setMsg('Gagal menyimpan perubahan: ' + error.message)
+    if (!updated?.length) return setMsg('⚠️ Perubahan tidak masuk ke database. Pastikan policy RLS "auth update tamu" sudah dibuat di Supabase (lihat README "Setup Database").')
+    setTamu((current) => current.map((item) => (item.token === editGuest.token ? { ...item, nama, wa } : item)))
+    setMsg(`Data tamu "${nama}" berhasil diperbarui.`)
+    setEditGuest(null)
   }
 
   const saveTemplate = async () => {
@@ -390,7 +447,7 @@ export default function Admin() {
               <p className="admin-hint">Tambahkan satu tamu manual untuk dibuatkan link undangan personal.</p>
               <form onSubmit={addManualGuest} className="admin-add-form">
                 <input value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder="Nama tamu" className="admin-input" autoComplete="off" />
-                <input value={manualPhone} onChange={(event) => setManualPhone(event.target.value)} placeholder="Nomor WhatsApp" className="admin-input" inputMode="tel" autoComplete="off" />
+                <input value={manualPhone} onChange={(event) => setManualPhone(event.target.value)} placeholder="Nomor WhatsApp (opsional)" className="admin-input" inputMode="tel" autoComplete="off" />
                 <button className="admin-btn is-primary">Tambah Tamu</button>
               </form>
             </div>
@@ -512,8 +569,10 @@ export default function Admin() {
                             <div className="admin-row-actions">
                               <button type="button" onClick={() => shareGuest(t)} className="admin-action-btn is-wa">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.42 15.13L2 22l4.99-1.56A9.9 9.9 0 1 0 12.04 2Zm5.75 14.06c-.24.68-1.4 1.3-1.93 1.34-.5.05-1.12.2-3.6-.82-3.02-1.24-4.9-4.34-5.05-4.54-.15-.2-1.2-1.62-1.2-3.1 0-1.47.77-2.2 1.04-2.5.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.68.52.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.75 1.24 1.62 2.01 1.11 1 2.05 1.3 2.34 1.45.29.15.46.13.63-.08.17-.2.73-.85.93-1.14.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z" /></svg>
-                                Kirim via WhatsApp
+                                WA
                               </button>
+                              <button type="button" onClick={() => shareGuestLink(t)} className="admin-action-btn is-share">Copy</button>
+                              <button type="button" onClick={() => openEditGuest(t)} className="admin-action-btn is-edit">Edit</button>
                               {t.rsvp?.[0] && <button type="button" onClick={() => deleteRsvp(t)} className="admin-action-btn is-orange" title="Hapus RSVP dan ucapan">Hapus RSVP</button>}
                               <button type="button" onClick={() => deleteTamu(t)} className="admin-action-btn is-danger" title="Hapus undangan ini">Hapus</button>
                             </div>
@@ -555,6 +614,38 @@ export default function Admin() {
         </p>}
       </div>
 
+      {editGuest && (
+        <div className="admin-modal-backdrop" role="presentation" onClick={() => setEditGuest(null)}>
+          <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="edit-guest-title" onClick={(event) => event.stopPropagation()}>
+            <div className="admin-modal-head">
+              <div>
+                <p className="admin-modal-kicker">Edit Data Tamu</p>
+                <h2 id="edit-guest-title" className="admin-modal-title">{editGuest.nama}</h2>
+              </div>
+              <button type="button" className="admin-modal-close" onClick={() => setEditGuest(null)} aria-label="Tutup edit tamu">×</button>
+            </div>
+            <form onSubmit={saveGuestEdit} className="admin-edit-form">
+              <label className="admin-edit-field">
+                <span>Nama Tamu</span>
+                <input value={editNama} onChange={(event) => setEditNama(event.target.value)} className="admin-input" maxLength={80} autoComplete="off" />
+              </label>
+              <label className="admin-edit-field">
+                <span>Nomor WhatsApp (opsional)</span>
+                <input value={editWa} onChange={(event) => setEditWa(event.target.value)} className="admin-input" placeholder="08123456789" inputMode="tel" autoComplete="off" />
+              </label>
+              <div className="admin-edit-link">
+                <span>Link undangan personal</span>
+                <a href={makeLink(editGuest.token)} target="_blank" rel="noreferrer">{makeLink(editGuest.token)}</a>
+              </div>
+              <div className="admin-modal-actions">
+                <button type="button" className="admin-btn admin-btn-ghost" onClick={() => setEditGuest(null)}>Batal</button>
+                <button type="submit" className="admin-btn is-primary" disabled={savingEdit}>{savingEdit ? 'Menyimpan…' : 'Simpan Perubahan'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {waPreview && (
         <div className="admin-modal-backdrop" role="presentation" onClick={() => setWaPreview(null)}>
           <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="wa-preview-title" onClick={(event) => event.stopPropagation()}>
@@ -566,14 +657,15 @@ export default function Admin() {
               <button type="button" className="admin-modal-close" onClick={() => setWaPreview(null)} aria-label="Tutup preview">×</button>
             </div>
             <div className="admin-modal-meta">
-              <span>Nomor: <b>{waPreview.phone}</b></span>
+              <span>Nomor: <b>{waPreview.phone || 'Belum diisi — bisa pilih kontak di WhatsApp'}</b></span>
               <span>Link: <a href={waPreview.link} target="_blank" rel="noreferrer">{waPreview.link}</a></span>
             </div>
             <div className="admin-wa-bubble" aria-label="Isi pesan WhatsApp">
               <p>{waPreview.message}</p>
             </div>
-            <div className="admin-modal-actions">
+            <div className="admin-modal-actions admin-modal-actions-3">
               <button type="button" className="admin-btn admin-btn-ghost" onClick={() => setWaPreview(null)}>Batal</button>
+              <button type="button" className="admin-btn admin-btn-ghost" onClick={copyWaLink}>Salin Link</button>
               <button type="button" className="admin-btn is-green" onClick={confirmWaShare}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.42 15.13L2 22l4.99-1.56A9.9 9.9 0 1 0 12.04 2Zm5.75 14.06c-.24.68-1.4 1.3-1.93 1.34-.5.05-1.12.2-3.6-.82-3.02-1.24-4.9-4.34-5.05-4.54-.15-.2-1.2-1.62-1.2-3.1 0-1.47.77-2.2 1.04-2.5.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.68.52.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.75 1.24 1.62 2.01 1.11 1 2.05 1.3 2.34 1.45.29.15.46.13.63-.08.17-.2.73-.85.93-1.14.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.13.07.75-.17 1.43Z" /></svg>
                 Kirim via WhatsApp

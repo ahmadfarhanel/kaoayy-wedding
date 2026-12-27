@@ -82,6 +82,7 @@ create policy "anon read ucapan" on public.ucapan for select to anon using (true
 -- Jadi admin login WAJIB punya policy sendiri untuk baca tamu juga.
 create policy "auth read tamu" on public.tamu for select to authenticated using (true);
 create policy "auth insert tamu" on public.tamu for insert to authenticated with check (true);
+create policy "auth update tamu" on public.tamu for update to authenticated using (true) with check (true);
 create policy "auth delete tamu" on public.tamu for delete to authenticated using (true);
 create policy "auth read rsvp" on public.rsvp for select to authenticated using (true);
 create policy "auth delete rsvp" on public.rsvp for delete to authenticated using (true);

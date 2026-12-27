@@ -747,3 +747,24 @@
   .admin-modal-backdrop { align-items: center; padding: 1.5rem; }
   .admin-modal { border-radius: 22px; padding: 1.35rem 1.25rem 1.25rem; }
 }
+
+/* ===== ADMIN EDIT GUEST ===== */
+.admin-action-btn.is-edit { color: #671a31; background: #f7eedc; border-color: rgba(155,116,64,.28); }
+.admin-edit-form { display: flex; flex-direction: column; gap: .75rem; margin-top: .9rem; }
+.admin-edit-field { display: flex; flex-direction: column; gap: .35rem; }
+.admin-edit-field span { color: #9b7440; font-size: .6rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.admin-edit-link { display: flex; flex-direction: column; gap: .2rem; padding: .65rem .75rem; border: 1px dashed rgba(188,170,136,.5); border-radius: 12px; background: #fbf6ec; }
+.admin-edit-link span { color: #9b7440; font-size: .58rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.admin-edit-link a { color: #671a31; font-size: .68rem; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+
+/* ===== ADMIN SHARE MODAL — 3 ACTIONS ===== */
+.admin-modal-actions-3 { grid-template-columns: 1fr 1fr; }
+.admin-modal-actions-3 .is-green { grid-column: 1 / -1; }
+@media (min-width: 520px) {
+  .admin-modal-actions-3 { grid-template-columns: .8fr 1fr 1.3fr; }
+  .admin-modal-actions-3 .is-green { grid-column: auto; }
+}
+
+/* ===== ADMIN SHARE BUTTON ===== */
+.admin-action-btn.is-share { color: #671a31; background: #f7eedc; border-color: rgba(155,116,64,.28); }
+.admin-action-btn.is-share:hover { background: #f1e3c9; }
