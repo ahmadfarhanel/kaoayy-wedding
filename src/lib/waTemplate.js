@@ -1,16 +1,20 @@
-export const DEFAULT_WA_TEMPLATE = `Assalamu’alaikum Warahmatullahi Wabarakatuh.
+export const DEFAULT_WA_TEMPLATE = `Assalamu'alaikum Warahmatullahi Wabarakatuh.
 
-Kepada Yth. Bapak/Ibu/Saudara/i
-*{nama}*,
+Dengan penuh kebahagiaan, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami.
 
-Dengan memohon Rahmat dan Ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i dalam acara pernikahan kami.
+Berikut tautan undangan digital kami:
 
-Undangan Digital:
-{link}
+💌 {link}
 
-Atas kehadiran dan doa restunya kami ucapkan terima kasih.
+Kami mohon kesediaannya untuk melihat undangan tersebut dan berkenan mengonfirmasi kehadiran melalui tautan yang tersedia.
 
-Wassalamu’alaikum Warahmatullahi Wabarakatuh.`
+Mengingat acara diselenggarakan secara Intimate Wedding, konfirmasi tersebut akan sangat membantu kami dalam mempersiapkan acara.
+
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+
+Terima kasih atas perhatian dan kesediaannya. 🙏
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
 
 export function slugifyGuestName(value = '') {
   return String(value)
