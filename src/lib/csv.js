@@ -62,8 +62,8 @@ export function downloadCsv(rows, filename = 'rsvp.csv') {
 }
 
 export function makeLink(token) {
-  // Guest link always points to the root page, not the current path (e.g. /admin)
+  // Guest link always points to the root page, not the current path (e.g. /kaoayy)
   const origin = WEDDING.publicUrl || window.location.origin
-  const basePath = window.location.pathname.replace(/\/admin.*$/, '') || '/'
+  const basePath = window.location.pathname.replace(/^\/(?:admin|kaoayy)(?:\/.*)?$/, '') || '/'
   return `${origin}${basePath}?to=${token}`
 }
