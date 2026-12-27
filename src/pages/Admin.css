@@ -768,3 +768,10 @@
 /* ===== ADMIN SHARE BUTTON ===== */
 .admin-action-btn.is-share { color: #671a31; background: #f7eedc; border-color: rgba(155,116,64,.28); }
 .admin-action-btn.is-share:hover { background: #f1e3c9; }
+
+/* ===== ADMIN WA TEMPLATE ACTIONS ===== */
+.admin-template-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (max-width: 480px) {
+  .admin-template-actions { flex-direction: column; }
+  .admin-template-actions .admin-btn { width: 100%; }
+}

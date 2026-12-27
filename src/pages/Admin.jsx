@@ -30,6 +30,27 @@ function slugify(s) {
     .replace(/^-|-$/g, '') || 'tamu'
 }
 
+const DEFAULT_WA_TEMPLATE = `Assalamu’alaikum Warahmatullahi Wabarakatuh.
+
+Kepada Yth. Bapak/Ibu/Saudara/i
+{nama}
+
+Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami:
+
+Rahayu & Farhan
+
+Sabtu, 30 Januari 2027
+Leuwi Asri, Garut
+
+Detail acara dan undangan digital dapat dibuka melalui tautan berikut:
+{link}
+
+Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+
+Atas kehadiran dan doa restunya, kami ucapkan terima kasih.
+
+Wassalamu’alaikum Warahmatullahi Wabarakatuh.`
+
 export default function Admin() {
   const [tamu, setTamu] = useState([])
   const [allUcapan, setAllUcapan] = useState([])
@@ -37,7 +58,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(false)
   const [manualName, setManualName] = useState('')
   const [manualPhone, setManualPhone] = useState('')
-  const [waTemplate, setWaTemplate] = useState('Assalamu’alaikum Warahmatullahi Wabarakatuh.\n\nKepada Yth.\n{nama},\n\nDengan memohon Rahmat dan Ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i dalam acara pernikahan kami.\n\nUndangan Digital:\n{link}\n\nAtas kehadiran dan doa restunya kami ucapkan terima kasih.\n\nWassalamu’alaikum Warahmatullahi Wabarakatuh.')
+  const [waTemplate, setWaTemplate] = useState(DEFAULT_WA_TEMPLATE)
   const [savingTemplate, setSavingTemplate] = useState(false)
   const [msg, setMsg] = useState('')
   const [session, setSession] = useState(null)
@@ -438,8 +459,18 @@ export default function Admin() {
             <div className="admin-card admin-section">
               <h2 className="admin-section-title">Template WhatsApp</h2>
               <p className="admin-hint">Gunakan <code>{'{nama}'}</code> untuk nama tamu dan <code>{'{link}'}</code> untuk link undangan personal.</p>
-              <textarea value={waTemplate} onChange={(event) => setWaTemplate(event.target.value)} rows={10} className="admin-textarea" />
-              <button type="button" onClick={saveTemplate} disabled={savingTemplate} className="admin-btn is-primary">{savingTemplate ? 'Menyimpan…' : 'Simpan Template'}</button>
+              <textarea value={waTemplate} onChange={(event) => setWaTemplate(event.target.value)} rows={14} className="admin-textarea" />
+              <div className="admin-template-actions">
+                <button type="button" onClick={saveTemplate} disabled={savingTemplate} className="admin-btn is-primary">{savingTemplate ? 'Menyimpan…' : 'Simpan Template'}</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWaTemplate(DEFAULT_WA_TEMPLATE)
+                    setMsg('Template dikembalikan ke format rapi. Klik "Simpan Template" untuk menyimpan permanen.')
+                  }}
+                  className="admin-btn admin-btn-ghost"
+                >Reset ke Template Rapi</button>
+              </div>
             </div>
 
             <div className="admin-card admin-section">
