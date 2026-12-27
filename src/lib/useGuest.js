@@ -21,7 +21,9 @@ export default function useGuest() {
   useEffect(() => {
     if (!token) return undefined
     let cancelled = false
-    const timer = window.setTimeout(async () => {
+    let timer
+    let idleId
+    const run = async () => {
       try {
         const supabase = await getSupabase()
         if (!supabase || cancelled) return
@@ -30,10 +32,16 @@ export default function useGuest() {
       } catch {
         // Keep formatted guest slug if DB lookup fails offline/slow
       }
-    }, 300)
+    }
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(run, { timeout: 2500 })
+    } else {
+      timer = window.setTimeout(run, 1200)
+    }
     return () => {
       cancelled = true
-      window.clearTimeout(timer)
+      if (idleId !== undefined) window.cancelIdleCallback(idleId)
+      if (timer) window.clearTimeout(timer)
     }
   }, [token])
 

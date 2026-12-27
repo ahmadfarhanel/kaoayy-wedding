@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import Petals from './Petals.jsx'
@@ -17,11 +17,16 @@ const LazyQRCode = lazy(() => import('qrcode.react').then(({ QRCodeSVG }) => ({ 
 const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
+const diffToWedding = () => {
+  const d = Math.max(0, new Date(WEDDING.date).getTime() - Date.now())
+  return { hari: Math.floor(d / 86400000), jam: Math.floor(d / 3600000) % 24, menit: Math.floor(d / 60000) % 60, detik: Math.floor(d / 1000) % 60 }
+}
+
 /* ================= INVITATION LENGKAP ================= */
 function Sparkles() {
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const compact = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches
-  const count = compact ? 10 : 16
+  const count = compact ? 8 : 12
   const dots = useMemo(() => Array.from({ length: count }).map((_, i) => ({
     id: i,
     left: Math.random() * 100,
@@ -127,31 +132,83 @@ function Hero({ guest }) {
 /* ================= SLIDESHOW KENANGAN ================= */
 function MemorySlideshow() {
   const [index, setIndex] = useState(0)
-  const memories = GALLERY_PHOTOS.slice(0, 4)
-
-
+  const [nearViewport, setNearViewport] = useState(false)
+  const sectionRef = useRef(null)
+  const memories = useMemo(() => GALLERY_PHOTOS.slice(0, 4), [])
+  const touchStartX = useRef(null)
   const captions = WEDDING.memoryCaptions || ['Awal dari cerita kami', 'Tumbuh dalam satu perjalanan', 'Menuju selamanya bersama']
 
   const move = (step) => setIndex((current) => (current + step + memories.length) % memories.length)
+
+  useEffect(() => {
+    const element = sectionRef.current
+    if (!element) return undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearViewport(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '500px 0px' })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!nearViewport) return undefined
+    let cancelled = false
+    const timers = memories.slice(1).map((src, i) => window.setTimeout(() => {
+      if (cancelled) return
+      const preload = new Image()
+      preload.decoding = 'async'
+      preload.src = src
+    }, (i + 1) * 260))
+    return () => {
+      cancelled = true
+      timers.forEach((timer) => window.clearTimeout(timer))
+    }
+  }, [memories, nearViewport])
+
+  const onTouchStart = (event) => {
+    touchStartX.current = event.touches[0].clientX
+  }
+  const onTouchEnd = (event) => {
+    if (touchStartX.current === null) return
+    const delta = event.changedTouches[0].clientX - touchStartX.current
+    touchStartX.current = null
+    if (Math.abs(delta) > 42) move(delta < 0 ? 1 : -1)
+  }
+
   return (
-    <section className="memory-section section-pad text-white">
+    <section ref={sectionRef} className="memory-section section-pad text-white">
       <div className="section-inner">
         <div className="text-center mb-10">
           <p className="section-kicker text-[#dfc28b]">Jejak kenangan</p>
           <h2 className="font-display text-5xl md:text-6xl mt-3">Kisah Cinta Kami</h2>
-
         </div>
-        <div className="memory-stage">
-            <figure key={index} className="slide-enter">
-              <img src={memories[index]} alt={captions[index]} loading="lazy" decoding="async" />
-              <figcaption><p>{captions[index]}</p></figcaption>
+        <div className="memory-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          {memories.map((src, i) => (
+            <figure key={src} className={i === index ? 'is-active' : ''} aria-hidden={i === index ? undefined : true}>
+              <img src={src} alt={captions[i] || `Kenangan ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+              <figcaption>
+                <p>{captions[i] || `Kenangan ${i + 1}`}</p>
+              </figcaption>
             </figure>
+          ))}
           <button type="button" onClick={() => move(-1)} className="memory-arrow is-prev" aria-label="Kenangan sebelumnya">‹</button>
           <button type="button" onClick={() => move(1)} className="memory-arrow is-next" aria-label="Kenangan berikutnya">›</button>
-
         </div>
-        <div className="memory-progress">
-          {memories.map((_, i) => <button key={i} onClick={() => setIndex(i)} className={i === index ? 'active' : ''} aria-label={`Lihat kenangan ${i + 1}`} />)}
+        <div className="memory-progress" role="tablist" aria-label="Pilih kenangan">
+          {memories.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              onClick={() => setIndex(i)}
+              className={i === index ? 'active' : ''}
+              aria-label={`Lihat kenangan ${i + 1}: ${captions[i] || ''}`}
+            />
+          ))}
         </div>
         {WEDDING.memoryDescription?.[index] && (
           <div className="memory-description">
@@ -159,7 +216,6 @@ function MemorySlideshow() {
           </div>
         )}
         <SectionIllustration variant="memory" />
-
       </div>
     </section>
   )
@@ -245,34 +301,48 @@ function Ayah() {
         <h2>Tentang Cinta dan Ketenangan</h2>
         <p className="ayah-lead">Di antara sekian banyak tanda kebesaran-Nya, Allah mempertemukan dua hati untuk saling menenangkan dan menyayangi:</p>
       </header>
-      <div className="ayah-arabic-wrap">
-        <span aria-hidden="true">❦</span>
-        <p className="ayah-arabic">{WEDDING.ayah.arabic}</p>
-        <span aria-hidden="true">❦</span>
+      <p className="ayah-arabic" lang="ar" dir="rtl">{WEDDING.ayah.arabic}</p>
+      <span className="ayah-divider" aria-hidden="true" />
+      <div className="ayah-translation">
+        <blockquote>{WEDDING.ayah.text}</blockquote>
+        <cite>{WEDDING.ayah.ref}</cite>
       </div>
-      <span className="ayah-mark">“</span>
-      <div><blockquote>{WEDDING.ayah.text}</blockquote><cite>{WEDDING.ayah.ref}</cite></div>
-      <SectionIllustration variant="vow" />
     </section>
   )
 }
 
 
 /* ================= COUNTDOWN ================= */
+function CountdownDisplay() {
+  const [t, setT] = useState(diffToWedding)
+  useEffect(() => {
+    const id = window.setInterval(() => setT(diffToWedding()), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+  const cells = [['Hari', t.hari], ['Jam', t.jam], ['Menit', t.menit], ['Detik', t.detik]]
+  const isWeddingDay = t.hari === 0 && t.jam === 0 && t.menit === 0 && t.detik === 0
+  if (isWeddingDay) return <p className="countdown-celebrate">Hari ini hari bahagia kami</p>
+  return (
+    <>
+      <div className="countdown-line" aria-hidden="true">
+        {cells.map(([label, value]) => (
+          <div className="countdown-unit" key={label}>
+            <strong key={value}>{String(value).padStart(2, '0')}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+      <p className="sr-only">Hari bahagia dimulai dalam {t.hari} hari {t.jam} jam {t.menit} menit.</p>
+    </>
+  )
+}
+
 function CountdownSection() {
-  const [t, setT] = useState(diff())
   const [eventYear, eventMonth, eventDay] = WEDDING.date.slice(0, 10).split('-').map(Number)
   const firstWeekday = new Date(eventYear, eventMonth - 1, 1).getDay()
   const daysInMonth = new Date(eventYear, eventMonth, 0).getDate()
   const calendarDays = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)]
   const monthName = new Date(eventYear, eventMonth - 1, 1).toLocaleDateString('id-ID', { month: 'long' })
-  function diff() {
-    const d = Math.max(0, new Date(WEDDING.date).getTime() - Date.now())
-    return { hari: Math.floor(d / 86400000), jam: Math.floor(d / 3600000) % 24, menit: Math.floor(d / 60000) % 60, detik: Math.floor(d / 1000) % 60 }
-  }
-  useEffect(() => { const id = setInterval(() => setT(diff()), 1000); return () => clearInterval(id) }, [])
-  const cells = [['Hari', t.hari], ['Jam', t.jam], ['Menit', t.menit], ['Detik', t.detik]]
-  const isWeddingDay = t.hari === 0 && t.jam === 0 && t.menit === 0 && t.detik === 0
   return (
     <section id="tanggal" className="editorial-countdown stationery-date-section section-pad text-center relative overflow-hidden">
       <div className="section-inner">
@@ -286,21 +356,7 @@ function CountdownSection() {
           <i className="ornate-corner ornate-tr" aria-hidden="true">❦</i>
           <i className="ornate-corner ornate-bl" aria-hidden="true">❦</i>
           <i className="ornate-corner ornate-br" aria-hidden="true">❦</i>
-          {isWeddingDay ? (
-            <p className="countdown-celebrate">Hari ini hari bahagia kami</p>
-          ) : (
-            <>
-              <div className="countdown-line" aria-hidden="true">
-                {cells.map(([label, value]) => (
-                  <div className="countdown-unit" key={label}>
-                    <strong key={value}>{String(value).padStart(2, '0')}</strong>
-                    <span>{label}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="sr-only">Hari bahagia dimulai dalam {t.hari} hari {t.jam} jam {t.menit} menit.</p>
-            </>
-          )}
+          <CountdownDisplay />
           <a href={WEDDING.saveDateUrl} target="_blank" rel="noreferrer" className="calendar-save-button" aria-label="Tambahkan tanggal pernikahan ke Google Calendar">
             <span aria-hidden="true">▣</span> Tambahkan ke Kalender
           </a>
@@ -325,14 +381,17 @@ function CountdownSection() {
     </section>
   )
 }
-
 /* ================= ACARA ================= */
 function Events() {
   return (
     <section className="wedding-timeline-section section-pad">
       <div className="timeline-heading">
         <h2><span>Rangkaian</span><strong>Acara</strong></h2>
-        <time className="timeline-date" dateTime={WEDDING.date.slice(0, 10)}>{fmtDate(WEDDING.date)}</time>
+        <div className="timeline-date-divider">
+          <i aria-hidden="true" />
+          <time className="timeline-date" dateTime={WEDDING.date.slice(0, 10)}>{fmtDate(WEDDING.date)}</time>
+          <i aria-hidden="true" />
+        </div>
       </div>
       <img className="timeline-drapery" src={timelineDrapery} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <div className="timeline-flowers" aria-hidden="true">
@@ -773,7 +832,7 @@ const MAX_WISH_PER_GUEST = 2
 const WISH_COOLDOWN_SECONDS = 30
 const WISH_PAGE_SIZE = 10
 
-function WishCard({ wish, status, isNew }) {
+const WishCard = memo(function WishCard({ wish, status, isNew }) {
   const [expanded, setExpanded] = useState(false)
   const [isLong, setIsLong] = useState(false)
   const messageRef = useRef(null)
@@ -813,7 +872,7 @@ function WishCard({ wish, status, isNew }) {
       </div>
     </div>
   )
-}
+})
 
 function WishSection({ guest, token }) {
   const [nama, setNama] = useState(guest || '')
@@ -1154,9 +1213,12 @@ function Closing() {
 /* ================= FOOTER ================= */
 function Footer() {
   return (
-    <footer className="pb-24 pt-6 text-center text-xs opacity-60">
-      <p className="font-esthetic text-2xl" style={{ color: 'var(--accent)' }}>{WEDDING.shortName}</p>
-      <p className="mt-1">Build with ❤ · {fmtDate(WEDDING.date)}</p>
+    <footer className="footer-section">
+      <span className="footer-divider" aria-hidden="true"><i />❦<i /></span>
+      <p className="footer-thanks">Terima kasih telah menjadi bagian dari cerita kami.</p>
+      <p className="footer-names">{WEDDING.shortName}</p>
+      <p className="footer-date">{fmtDate(WEDDING.date)}</p>
+      {WEDDING.credit && <p className="footer-credit">{WEDDING.credit}</p>}
     </footer>
   )
 }

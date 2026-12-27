@@ -62,7 +62,8 @@ export const WEDDING = {
     },
   ],
   courtesy: 'Demi kelancaran acara, mohon konfirmasi kehadiran dan menuju lokasi acara kami di bawah ini.',
-  thankText: 'Terima kasih atas kehadiran dan doa restu kalian di hari bahagia kami. Kami ucapkan terima kasih.',
+  thankText: 'Terima kasih atas kehadiran, doa, dan restu yang telah Anda berikan di hari bahagia kami.',
+  credit: 'Dibuat dengan ♥ oleh Rahayu dan Farhan',
   closingAku: 'Wassalamualaikum Warahmatullahi Wabarakatuh',
   hamdalah: 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَۙ',
   // Google Calendar "Save The Date" link.

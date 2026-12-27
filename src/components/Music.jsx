@@ -64,7 +64,7 @@ export default function Music() {
     const preload = () => setMountYT(true)
     window.addEventListener('pointerdown', preload, { once: true, passive: true })
     window.addEventListener('touchstart', preload, { once: true, passive: true })
-    const timer = window.setTimeout(preload, 1800)
+    const timer = window.setTimeout(preload, 3500)
     return () => {
       window.removeEventListener('pointerdown', preload)
       window.removeEventListener('touchstart', preload)

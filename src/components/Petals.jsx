@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 export default function Petals({ count = 16 }) {
   const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const isCompact = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches
-  const petalCount = isCompact ? Math.min(count, 10) : count
+  const petalCount = isCompact ? Math.min(count, 8) : Math.min(count, 12)
   const petals = useMemo(() =>
     Array.from({ length: petalCount }).map((_, i) => ({
       id: i,
