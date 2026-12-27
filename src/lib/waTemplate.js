@@ -1,5 +1,8 @@
 export const DEFAULT_WA_TEMPLATE = `Assalamu'alaikum Warahmatullahi Wabarakatuh.
 
+Kepada Yth. Bapak/Ibu/Saudara/i
+*{nama}*,
+
 Dengan penuh kebahagiaan, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami.
 
 Berikut tautan undangan digital kami:
