@@ -1,18 +1,5 @@
 {
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/api/invite"
-    },
-    {
-      "source": "/og/:token",
-      "destination": "/api/og?to=:token"
-    },
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/app.html"
-    }
-  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/assets/(.*)",
