@@ -70,7 +70,7 @@ function Splash({ onOpen, guest }) {
           <div className="closed-cover-guest">
             <span>Dear,</span>
             <strong>{guest || 'Tamu Undangan'}</strong>
-            <small>Mohon maaf apabila terdapat kesalahan penulisan nama atau gelar</small>
+            <small>Mohon maaf apabila terdapat kesalahan penulisan nama atau gelar.</small>
           </div>
           <button
             type="button"
