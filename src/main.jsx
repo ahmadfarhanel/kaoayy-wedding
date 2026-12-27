@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import './index.css'
 import Home from './pages/Home.jsx'
+import Share from './pages/Share.jsx'
 import LazyAdmin from './components/LazyAdmin.jsx'
 import { WEDDING, THEMES } from './lib/config.js'
 
@@ -23,6 +24,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/share" element={<Share />} />
         <Route path="/kaoayy" element={<LazyAdmin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, isSupabaseConfigured } from '../supabaseClient.js'
 import { parseGuestCsv, downloadCsv, makeLink } from '../lib/csv.js'
 import { WEDDING } from '../lib/config.js'
+import { DEFAULT_WA_TEMPLATE } from '../lib/waTemplate.js'
 import Login from '../components/Login.jsx'
 import AdminGate, { ADMIN_PASSWORD } from '../components/AdminGate.jsx'
 import './Admin.css'
@@ -29,20 +30,6 @@ function slugify(s) {
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '') || 'tamu'
 }
-
-const DEFAULT_WA_TEMPLATE = `Assalamu’alaikum Warahmatullahi Wabarakatuh.
-
-Kepada Yth. Bapak/Ibu/Saudara/i
-{nama},
-
-Dengan memohon Rahmat dan Ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i dalam acara pernikahan kami.
-
-Undangan Digital:
-{link}
-
-Atas kehadiran dan doa restunya kami ucapkan terima kasih.
-
-Wassalamu’alaikum Warahmatullahi Wabarakatuh.`
 
 export default function Admin() {
   const [tamu, setTamu] = useState([])

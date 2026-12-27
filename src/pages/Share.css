@@ -1,0 +1,119 @@
+.share-page {
+  min-height: 100svh;
+  padding: 1.25rem 1rem 2.5rem;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(212,154,170,.4),transparent 45%),
+    radial-gradient(circle at 85% 85%,rgba(207,169,116,.3),transparent 45%),
+    #f8e9ed;
+  color: #422832;
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+.share-shell { width: min(460px,100%); margin: 0 auto; }
+.share-header { text-align: center; padding: .75rem 0 1.1rem; }
+.share-kicker {
+  color: #9b7440;
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.share-title {
+  margin-top: .35rem;
+  color: #671a31;
+  font: 500 clamp(2.4rem,10vw,3rem)/1.05 'Cormorant Garamond',serif;
+}
+.share-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  margin-top: .45rem;
+  color: #ad7d78;
+  font-size: .9rem;
+}
+.share-divider i { width: 42px; height: 1px; background: linear-gradient(90deg,transparent,#c4b49a); }
+.share-divider i:last-child { background: linear-gradient(90deg,#c4b49a,transparent); }
+.share-desc { max-width: 340px; margin: .7rem auto 0; color: #7b4a58; font-size: .78rem; line-height: 1.65; }
+
+.share-card {
+  padding: 1.25rem 1.1rem 1.3rem;
+  border: 1px solid rgba(188,170,136,.45);
+  border-radius: 22px;
+  background: linear-gradient(170deg,#fffef8 0%,#fffdf2 100%);
+  box-shadow: inset 0 0 0 5px rgba(255,254,246,.75),0 16px 34px rgba(93,48,59,.11);
+}
+.share-field { display: flex; flex-direction: column; gap: .4rem; }
+.share-field span { color: #9b7440; font-size: .62rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.share-input {
+  width: 100%;
+  padding: .8rem .9rem;
+  border: 1px solid rgba(103,26,49,.16);
+  border-radius: 12px;
+  color: #3f222c;
+  background: #fff;
+  font: 400 1rem/1.4 'DM Sans',sans-serif;
+  outline: none;
+}
+.share-input:focus { border-color: #b88a4d; box-shadow: 0 0 0 4px rgba(184,138,77,.14); }
+
+.share-result { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid rgba(188,170,136,.3); }
+.share-label { color: #671a31; font-size: .7rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .5rem; }
+.share-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.share-link {
+  flex: 1 1 200px;
+  padding: .6rem .7rem;
+  border-radius: 10px;
+  background: #fbf6ec;
+  border: 1px dashed rgba(188,170,136,.55);
+  color: #5b182e;
+  font-size: .68rem;
+  word-break: break-all;
+}
+.share-open-link {
+  display: inline-block;
+  margin-top: .45rem;
+  color: #671a31;
+  font-size: .68rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.share-message {
+  margin: 0;
+  padding: .85rem .9rem;
+  border-radius: 14px;
+  background: #e7f8e9;
+  border: 1px solid rgba(37,211,102,.28);
+  color: #233b2b;
+  font: 400 .76rem/1.7 'DM Sans',sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.share-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.share-btn {
+  min-height: 40px;
+  padding: .5rem .9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s ease,filter .2s ease,background .2s ease;
+}
+.share-btn:active { transform: translateY(1px); }
+.share-btn.is-primary { color: #fff8f1; background: linear-gradient(145deg,#812943,#531025); box-shadow: 0 4px 10px rgba(67,14,31,.2); }
+.share-btn.is-ghost { color: #671a31; background: #f7eedc; border: 1px solid rgba(155,116,64,.25); }
+.share-btn.is-wa { color: #fff; background: linear-gradient(135deg,#25d366,#128c7e); box-shadow: 0 5px 14px rgba(18,140,126,.26); }
+.share-btn.is-wa svg { width: 15px; height: 15px; fill: currentColor; }
+.share-error { margin-top: .8rem; color: #a1262f; font-size: .7rem; font-weight: 600; }
+
+@media (max-width: 420px) {
+  .share-page { padding: .9rem .75rem 2rem; }
+  .share-card { padding: 1.1rem .9rem 1.15rem; border-radius: 18px; }
+  .share-actions { display: grid; grid-template-columns: 1fr; }
+  .share-btn { width: 100%; }
+}
