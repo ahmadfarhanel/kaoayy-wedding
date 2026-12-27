@@ -4,7 +4,6 @@ import { supabase } from '../supabaseClient.js'
 export default function Login({ onAuthed }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [mode, setMode] = useState('login') // login | signup
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -13,16 +12,9 @@ export default function Login({ onAuthed }) {
     setErr('')
     setBusy(true)
     try {
-      if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({ email, password })
-        if (error) throw error
-        setErr('✅ Akun dibuat. Cek email kamu untuk konfirmasi (kalau perlu), lalu login. Kalau akun pakai email ini sudah ada, login saja.')
-        setMode('login')
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password })
-        if (error) throw error
-        onAuthed()
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) throw error
+      onAuthed()
     } catch (e2) {
       setErr(e2.message || 'Login gagal.')
     } finally {
@@ -51,19 +43,9 @@ export default function Login({ onAuthed }) {
             disabled={busy}
             className="py-3 rounded-full bg-pink-600 text-white tracking-widest uppercase text-sm hover:bg-pink-700 transition-colors disabled:opacity-60"
           >
-            {busy ? 'Memproses…' : mode === 'login' ? 'Login' : 'Buat Akun'}
+            {busy ? 'Memproses…' : 'Login'}
           </button>
         </form>
-
-        <div className="mt-5 text-center text-sm">
-          <button
-            type="button"
-            onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setErr('') }}
-            className="text-pink-600 underline"
-          >
-            {mode === 'login' ? 'Belum ada akun? Buat admin' : 'Sudah punya akun? Login'}
-          </button>
-        </div>
       </div>
     </div>
   )
