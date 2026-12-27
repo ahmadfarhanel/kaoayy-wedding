@@ -43,6 +43,14 @@ export default async function handler(req, res) {
     const ogImage = `${origin}/api/og?to=${encodeURIComponent(guestRaw)}`
     html = html
       .replace(/<meta property="og:image" content="[^"]*"/, `<meta property="og:image" content="${ogImage}"`)
+      .replace(/<meta property="og:image:width" content="[^"]*"/, '<meta property="og:image:width" content="1200"')
+      .replace(/<meta property="og:image:height" content="[^"]*"/, '<meta property="og:image:height" content="630"')
+      .replace(/<meta property="og:image:type" content="[^"]*"/, '<meta property="og:image:type" content="image/png"')
+      .replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${origin}/?to=${encodeURIComponent(guestRaw)}"`)
+      .replace(
+        /<meta property="og:image:alt" content="[^"]*"/,
+        `<meta property="og:image:alt" content="Undangan Pernikahan Rahayu dan Farhan untuk ${escapeHtml(guest)}"`,
+      )
       .replace(/<meta name="twitter:image" content="[^"]*"/, `<meta name="twitter:image" content="${ogImage}"`)
       .replace(
         /<meta property="og:title" content="[^"]*"/,
