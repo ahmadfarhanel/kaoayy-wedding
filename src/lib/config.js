@@ -5,6 +5,10 @@ import heroPhoto from '../assets/preweed-optimized/prewed-01.webp'
 
 export const WEDDING = {
   shortName: 'Rahayu & Farhan',
+  brideNick: 'Rahayu',
+  groomNick: 'Farhan',
+  brideInstagram: '',
+  groomInstagram: '',
   date: '2027-01-30T08:00:00+07:00',
   location: 'Leuwi Asri',
   address: 'Jalan Raya Bayongbong KM 10 Kp Batudatar, Karyajaya, Bayongbong, Garut, Jawa Barat 44162',
@@ -67,13 +71,17 @@ export const WEDDING = {
     { title: 'Rekening Mandiri', value: '1770025165298 a.n. Rahayu Siti Karmila' },
     { title: 'Rekening Mandiri', value: '1030007879030 a.n. Ahmad Farhan El Ramdhani' },
   ],
+  // Opsional: isi daftar e-wallet, contoh: { name: 'DANA', number: '0812xxxx', url: 'https://link.dana.id/...' }
+  giftEwallets: [],
+  // Opsional: isi { merchant: 'Nama Merchant', payload: '000201...' } atau { merchant: '...', image: '/qris.png' }
+  giftQris: null,
   // Public domain for guest links. Leave '' = use auto domain
   // (correct when deployed). Example 'https://ahmad-rahayu.vercel.app' to
   // lock links so they don't change even when opened from localhost/admin.
   publicUrl: 'https://rahayufarhan.live',
   schedule: [
-    { time: '08.00', title: 'Akad Nikah', note: 'Ijab kabul', icon: 'akad', venue: 'Leuwi Asri' },
-    { time: '11.00 – 13.00', title: 'Ramah Tamah', note: 'Ramah tamah tamu undangan', icon: 'ramah-tamah', venue: 'Leuwi Asri' },
+    { time: '08.00', title: 'Akad Nikah', icon: 'akad', venue: 'Leuwi Asri' },
+    { time: '11.00 – 13.00', title: 'Ramah Tamah', icon: 'ramah-tamah', venue: 'Leuwi Asri' },
   ],
 }
 

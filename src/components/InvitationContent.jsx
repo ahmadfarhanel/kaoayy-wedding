@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import Petals from './Petals.jsx'
@@ -8,7 +8,6 @@ import { WEDDING } from '../lib/config.js'
 import { GALLERY_PHOTOS, GALLERY_THUMBS } from '../lib/gallery.js'
 import { getSupabase } from '../lib/lazySupabase.js'
 import timelineDrapery from '../assets/wedding-timeline-drapery-opt.webp'
-import openedInvitationCover from '../assets/invitation-composition-opt.webp'
 import bridePhoto from '../assets/bride-photo-opt.webp'
 import groomPhoto from '../assets/groom-photo-opt.webp'
 
@@ -98,22 +97,26 @@ export default function Invitation({ guest, token }) {
 
 /* ================= HERO ================= */
 function Hero({ guest }) {
-  const weddingDate = new Date(WEDDING.date)
   return (
     <section id="beranda" className="opened-invitation-hero">
       <div className="opened-invitation-stage">
-        <img src={openedInvitationCover} alt="Amplop terbuka pernikahan Rahayu dan Farhan" fetchPriority="high" />
-        <div className="composition-card-copy">
-          <small>An Intimate Wedding</small>
-          <h1>Ayu</h1><i>&amp;</i><h1>Farhan</h1>
+        <img src={GALLERY_PHOTOS[7]} alt="Rahayu dan Farhan" fetchPriority="high" />
+        <span className="hero-shimmer" aria-hidden="true" />
+        <span className="hero-frame" aria-hidden="true" />
+        <div className="hero-overlay" aria-hidden="true" />
+        <div className="hero-content">
+          <p className="hero-kicker">The Wedding Of</p>
+          <h1 className="hero-names"><span>Rahayu</span><i>&amp;</i><span>Farhan</span></h1>
+          <span className="hero-ornament" aria-hidden="true"><i />❦<i /></span>
+          <p className="hero-date"><time dateTime={WEDDING.date.slice(0, 10)}>{fmtDate(WEDDING.date)}</time></p>
+          <p className="hero-venue">{WEDDING.location}</p>
+          {guest && (
+            <div className="opened-hero-guest">
+              <span>Kepada Yth. Bapak/Ibu/Saudara/i</span>
+              <strong>{guest}</strong>
+            </div>
+          )}
         </div>
-        <div className="composition-date-medallion">
-          <strong>{String(weddingDate.getDate()).padStart(2, '0')}</strong>
-          <span>{weddingDate.toLocaleDateString('id-ID', { month: 'long' })}</span>
-          <strong>{weddingDate.getFullYear()}</strong>
-        </div>
-        <div className="composition-monogram"><span>R</span><i>&amp;</i><span>F</span></div>
-        {guest && <div className="opened-hero-guest"><strong>{guest}</strong></div>}
       </div>
       <a href="#ayat" className="opened-scroll-cue">Lihat undangan <span>↓</span></a>
       <SectionIllustration variant="welcome" className="hero-section-illustration" />
@@ -164,6 +167,28 @@ function MemorySlideshow() {
 
 /* ================= MEMPELAI ================= */
 function Couple() {
+  const people = [
+    {
+      photo: bridePhoto,
+      alt: 'Rahayu, mempelai wanita',
+      role: 'Mempelai Wanita',
+      nick: WEDDING.brideNick || 'Rahayu',
+      full: WEDDING.brideFull,
+      desc: WEDDING.brideDesc,
+      instagram: WEDDING.brideInstagram,
+    },
+    {
+      photo: groomPhoto,
+      alt: 'Farhan, mempelai pria',
+      role: 'Mempelai Pria',
+      nick: WEDDING.groomNick || 'Farhan',
+      full: WEDDING.groomFull,
+      desc: WEDDING.groomDesc,
+      instagram: WEDDING.groomInstagram,
+    },
+  ]
+  const brideInitial = (WEDDING.brideNick || 'R').charAt(0).toUpperCase()
+  const groomInitial = (WEDDING.groomNick || 'F').charAt(0).toUpperCase()
   return (
     <section id="mempelai" className="couple-plaque-section section-pad">
       <div className="section-inner">
@@ -178,22 +203,29 @@ function Couple() {
           <span className="plaque-flourish plaque-flourish-right" aria-hidden="true">❦</span>
           <div className="plaque-greeting">
             <p>{WEDDING.coverQuote}</p>
-            <span>Dalam perayaan yang hangat dan intim bersama orang-orang terkasih, kami mengundang Anda untuk hadir dan memberikan doa restu.</span>
           </div>
           <div className="plaque-people">
-            <div className="plaque-person">
-              <img className="plaque-person-photo" src={bridePhoto} alt="Rahayu, The Bride" width="1100" height="1650" loading="lazy" decoding="async" />
-              <small>The Bride · Mempelai Wanita</small>
-              <h3>{WEDDING.brideFull}</h3>
-              <p>{WEDDING.brideDesc}</p>
-            </div>
-            <div className="plaque-ampersand">&amp;</div>
-            <div className="plaque-person">
-              <img className="plaque-person-photo" src={groomPhoto} alt="Farhan, The Groom" width="1100" height="1650" loading="lazy" decoding="async" />
-              <small>The Groom · Mempelai Pria</small>
-              <h3>{WEDDING.groomFull}</h3>
-              <p>{WEDDING.groomDesc}</p>
-            </div>
+            {people.map((person, index) => (
+              <Fragment key={person.role}>
+                {index === 1 && (
+                  <div className="plaque-ampersand plaque-monogram" aria-hidden="true">
+                    <span>{brideInitial}</span><i>&amp;</i><span>{groomInitial}</span>
+                  </div>
+                )}
+                <div className="plaque-person">
+                  <div className="plaque-photo-frame">
+                    <img className="plaque-person-photo" src={person.photo} alt={person.alt} width="1100" height="1650" loading="lazy" decoding="async" />
+                    <span className="plaque-photo-ornament" aria-hidden="true">❦</span>
+                  </div>
+                  <small>{person.role}</small>
+                  <h3 className="plaque-groom-name">{person.full}</h3>
+                  <p className="plaque-parents">{person.desc}</p>
+                  {person.instagram && (
+                    <a href={person.instagram} target="_blank" rel="noreferrer" className="plaque-social">Instagram ↗</a>
+                  )}
+                </div>
+              </Fragment>
+            ))}
           </div>
 
         </article>
@@ -318,7 +350,7 @@ function Events() {
               <div className="timeline-entry-copy">
                 <time dateTime={item.time.match(/^\d{2}\.\d{2}$/) ? `${WEDDING.date.slice(0, 10)}T${item.time.replace('.', ':')}:00+07:00` : undefined}>{item.time} WIB</time>
                 <h3>{item.title}</h3>
-                {(item.note || item.venue) && <small className="timeline-entry-meta">{item.note || item.venue}</small>}
+                {item.note && <small className="timeline-entry-meta">{item.note}</small>}
               </div>
             </Reveal>
           ))}
@@ -631,13 +663,39 @@ function Gallery() {
 
 /* ================= LOVE GIFT ================= */
 function Gift() {
-
   const [copied, setCopied] = useState(null)
-  const copyGift = async (value, index) => {
-    await navigator.clipboard.writeText(value)
-    setCopied(index)
-    window.setTimeout(() => setCopied(null), 1800)
+  const [copyError, setCopyError] = useState(null)
+  const [showQris, setShowQris] = useState(false)
+  const copyGift = async (value, key) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value)
+      } else {
+        const area = document.createElement('textarea')
+        area.value = value
+        area.setAttribute('readonly', '')
+        area.style.position = 'fixed'
+        area.style.opacity = '0'
+        document.body.appendChild(area)
+        area.select()
+        const ok = document.execCommand('copy')
+        document.body.removeChild(area)
+        if (!ok) throw new Error('copy failed')
+      }
+      setCopyError(null)
+      setCopied(key)
+      window.setTimeout(() => setCopied((current) => (current === key ? null : current)), 1800)
+    } catch {
+      setCopied(null)
+      setCopyError(key)
+      window.setTimeout(() => setCopyError((current) => (current === key ? null : current)), 2200)
+    }
   }
+  const copyLabel = (key, defaultLabel = 'Salin nomor') => (
+    copied === key ? 'Tersalin ✓' : copyError === key ? 'Gagal menyalin' : defaultLabel
+  )
+  const ewallets = WEDDING.giftEwallets || []
+  const qris = WEDDING.giftQris
   return (
     <section className="editorial-gift section-pad text-center">
       <div className="section-inner">
@@ -658,11 +716,50 @@ function Gift() {
             return (
               <div key={i} className="gift-row">
                 <div><p className="text-xs opacity-60">{g.title}</p><p className="text-sm font-medium mt-1">{g.value}</p></div>
-                <button type="button" onClick={() => copyGift(accountNumber, i)} className="copy-button">{copied === i ? 'Tersalin ✓' : 'Salin nomor'}</button>
+                <button type="button" onClick={() => copyGift(accountNumber, `bank-${i}`)} className={`copy-button${copied === `bank-${i}` ? ' is-copied' : copyError === `bank-${i}` ? ' is-error' : ''}`} aria-live="polite">{copyLabel(`bank-${i}`)}</button>
               </div>
             )
           })}
         </div>
+
+        {ewallets.length > 0 && (
+          <div className="gift-ewallets">
+            <p className="gift-subhead">E-Wallet</p>
+            {ewallets.map((w, i) => {
+              const key = `ewallet-${i}`
+              const number = String(w.number || '').replace(/\s+/g, '')
+              return (
+                <div key={key} className="gift-row">
+                  <div><p className="text-xs opacity-60">{w.name}</p><p className="text-sm font-medium mt-1">{w.number}</p></div>
+                  <div className="gift-row-actions">
+                    {number && <button type="button" onClick={() => copyGift(number, key)} className={`copy-button${copied === key ? ' is-copied' : copyError === key ? ' is-error' : ''}`} aria-live="polite">{copyLabel(key, 'Salin')}</button>}
+                    {w.url && <a href={w.url} target="_blank" rel="noreferrer" className="gift-open">Buka E-Wallet</a>}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {qris && (
+          <div className="gift-qris">
+            <button type="button" className="gift-open" onClick={() => setShowQris((value) => !value)} aria-expanded={showQris}>
+              {showQris ? 'Tutup QRIS' : 'Buka QRIS'}
+            </button>
+            {showQris && (
+              <div className="gift-qris-panel">
+                {qris.image
+                  ? <img src={qris.image} alt={`QRIS ${qris.merchant || WEDDING.shortName}`} loading="lazy" decoding="async" />
+                  : qris.payload && (
+                    <Suspense fallback={<span className="qr-loading" aria-hidden="true" />}>
+                      <LazyQRCode value={qris.payload} size={200} level="M" bgColor="#fffdf8" fgColor="#3f2628" marginSize={2} />
+                    </Suspense>
+                  )}
+                {qris.merchant && <p>{qris.merchant}</p>}
+              </div>
+            )}
+          </div>
+        )}
 
       </div>
       <SectionIllustration variant="gift" />
