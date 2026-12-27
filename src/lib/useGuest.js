@@ -34,8 +34,9 @@ export default function useGuest() {
       try {
         const supabase = await getSupabase()
         if (!supabase || cancelled) return
-        const { data } = await supabase.from('tamu').select('nama').eq('token', token).maybeSingle()
-        if (!cancelled && data?.nama) setGuest(data.nama)
+        const { data, error } = await supabase.rpc('get_guest_name', { p_token: token })
+        const resolvedName = typeof data === 'string' ? data : data?.nama
+        if (!cancelled && !error && resolvedName) setGuest(resolvedName)
       } catch {
         // Keep formatted guest slug if DB lookup fails offline/slow
       }
