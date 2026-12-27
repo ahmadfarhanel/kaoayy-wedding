@@ -3475,3 +3475,14 @@ textarea.guestbook-input { min-height: 128px; padding-bottom: 1.7rem; }
   .invitation-main .editorial-closing { padding: 1rem .9rem 3.2rem; }
   .invitation-main .closing-content { transform: translateY(-1rem); }
 }
+
+/* ===== BOTTOM NAV — HIDE ON COVER/HERO ===== */
+.nav-glass {
+  transition: opacity .28s ease,visibility .28s ease,translate .28s ease;
+}
+.nav-glass.is-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none;
+  translate: 0 140%;
+}
