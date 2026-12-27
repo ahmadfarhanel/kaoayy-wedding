@@ -1,7 +1,15 @@
-import React from 'react'
 import { ImageResponse } from '@vercel/og'
 
-const h = React.createElement
+function h(type, props, ...children) {
+  const flat = children.flat().filter((child) => child !== null && child !== undefined && child !== false)
+  return {
+    type,
+    props: {
+      ...props,
+      children: flat.length === 0 ? undefined : flat.length === 1 ? flat[0] : flat,
+    },
+  }
+}
 
 function formatGuest(value = '') {
   return value
@@ -21,17 +29,19 @@ async function generateImage(guestRaw) {
     h(
       'div',
       {
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        padding: '56px',
-        color: '#fff8f1',
-        background: 'linear-gradient(145deg,#4a1024 0%,#7a1d38 55%,#531025 100%)',
-        fontFamily: 'Georgia, serif',
+        style: {
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          position: 'relative',
+          padding: '56px',
+          color: '#fff8f1',
+          backgroundColor: '#4a1024',
+          backgroundImage: 'linear-gradient(145deg,#4a1024 0%,#7a1d38 55%,#531025 100%)',
+        },
       },
       h('div', {
         style: {
@@ -40,7 +50,9 @@ async function generateImage(guestRaw) {
           left: '28px',
           right: '28px',
           bottom: '28px',
-          border: '2px solid rgba(227,196,143,.55)',
+          borderStyle: 'solid',
+          borderWidth: '2px',
+          borderColor: '#e3c48f',
           borderRadius: '28px',
         },
       }),
@@ -61,7 +73,8 @@ async function generateImage(guestRaw) {
           width: '180px',
           height: '2px',
           marginTop: '30px',
-          background: 'linear-gradient(90deg,rgba(227,196,143,0),#e3c48f,rgba(227,196,143,0))',
+          backgroundColor: '#e3c48f',
+          backgroundImage: 'linear-gradient(90deg,rgba(227,196,143,0),#e3c48f,rgba(227,196,143,0))',
         },
       }),
       h('div', { style: { display: 'flex', marginTop: '26px', fontSize: '30px', letterSpacing: '4px', color: '#f4e3c8' } }, 'Sabtu, 30 Januari 2027'),
@@ -75,8 +88,10 @@ async function generateImage(guestRaw) {
                 marginTop: '34px',
                 padding: '14px 36px',
                 borderRadius: '999px',
-                background: 'rgba(255,253,247,.12)',
-                border: '1px solid rgba(227,196,143,.5)',
+                backgroundColor: '#6a1832',
+                borderStyle: 'solid',
+                borderWidth: '1px',
+                borderColor: '#e3c48f',
                 fontSize: '26px',
                 color: '#fff8f1',
               },
