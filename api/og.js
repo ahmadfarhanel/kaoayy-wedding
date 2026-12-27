@@ -1,8 +1,6 @@
 import React from 'react'
 import { ImageResponse } from '@vercel/og'
 
-export const config = { runtime: 'edge' }
-
 const h = React.createElement
 
 function formatGuest(value = '') {
@@ -17,10 +15,8 @@ function formatGuest(value = '') {
     .join(' ')
 }
 
-export default async function handler(request) {
-  const { searchParams } = new URL(request.url)
-  const guest = formatGuest(searchParams.get('to') || '')
-
+async function generateImage(guestRaw) {
+  const guest = formatGuest(guestRaw)
   return new ImageResponse(
     h(
       'div',
@@ -91,4 +87,19 @@ export default async function handler(request) {
     ),
     { width: 1200, height: 630 },
   )
+}
+
+export default async function handler(req, res) {
+  try {
+    const host = req.headers?.host || 'rahayufarhan.live'
+    const url = new URL(req.url || '/api/og', `https://${host}`)
+    const guestRaw = (url.searchParams.get('to') || '').slice(0, 40)
+    const image = await generateImage(guestRaw)
+    const buffer = Buffer.from(await image.arrayBuffer())
+    res.setHeader('Content-Type', 'image/png')
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    res.status(200).send(buffer)
+  } catch (error) {
+    res.status(500).send('Failed to generate OG image')
+  }
 }

@@ -1,5 +1,3 @@
-export const config = { runtime: 'edge' }
-
 function escapeHtml(value = '') {
   return value
     .replace(/&/g, '&amp;')
@@ -20,22 +18,25 @@ function formatGuest(value = '') {
     .join(' ')
 }
 
-export default async function handler(request) {
-  const url = new URL(request.url)
+export default async function handler(req, res) {
+  const host = req.headers?.host || 'rahayufarhan.live'
+  const url = new URL(req.url || '/', `https://${host}`)
   const guestRaw = (url.searchParams.get('to') || '').trim().slice(0, 40)
   const guest = formatGuest(guestRaw)
   const origin = url.origin
 
   let html = ''
   try {
-    const page = await fetch(new URL('/index.html', origin), { headers: { 'x-skip-og-rewrite': '1' } })
+    const page = await fetch(new URL('/index.html', origin))
     html = await page.text()
   } catch {
     html = ''
   }
 
   if (!html || !html.includes('og:image')) {
-    return Response.redirect(new URL('/', origin), 302)
+    res.writeHead(302, { Location: '/' })
+    res.end()
+    return
   }
 
   if (guestRaw) {
@@ -53,10 +54,7 @@ export default async function handler(request) {
       )
   }
 
-  return new Response(html, {
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=0, s-maxage=60',
-    },
-  })
+  res.setHeader('Content-Type', 'text/html; charset=utf-8')
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60')
+  res.status(200).send(html)
 }
