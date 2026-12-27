@@ -92,7 +92,7 @@ export default function Invitation({ guest, token }) {
           <Hero key="h" guest={guest} />, <Ayah key="a" />, <Couple key="c" />,
           <MemorySlideshow key="ms" />, <Events key="e" />, <MapsSection key="m" />, <QrSection key="q" />, <CountdownSection key="t" />,
           <Gallery key="g" />, <Gift key="gf" />, <WishSection key="w" guest={guest} token={token} />, <Closing key="cl" />,
-        ].map((el, i) => <Reveal key={i} delay={i * 0.05}>{el}</Reveal>)}
+        ].map((el, i) => <Reveal key={i}>{el}</Reveal>)}
       </main>
       <Footer />
       <BottomNav />

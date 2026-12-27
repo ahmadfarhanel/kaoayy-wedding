@@ -3452,3 +3452,26 @@ textarea.guestbook-input { min-height: 128px; padding-bottom: 1.7rem; }
 @media (max-width: 360px) {
   .closed-cover-guest small { font-size: .5rem; }
 }
+
+/* ===== REVEAL — NEVER STAY HIDDEN ===== */
+.reveal-css { will-change: opacity,transform; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-css { opacity: 1 !important; transform: none !important; }
+}
+
+/* ===== SECTIONS APPEAR IMMEDIATELY ON SCROLL ===== */
+.reveal-css {
+  transition: opacity .4s ease,transform .45s cubic-bezier(.22,1,.36,1);
+}
+
+/* ===== CLOSING CONTENT — SHIFTED UP SLIGHTLY ===== */
+.invitation-main .editorial-closing {
+  padding: 1.25rem 1rem 4rem;
+}
+.invitation-main .closing-content {
+  transform: translateY(-1.35rem);
+}
+@media (max-width: 767px) {
+  .invitation-main .editorial-closing { padding: 1rem .9rem 3.2rem; }
+  .invitation-main .closing-content { transform: translateY(-1rem); }
+}
