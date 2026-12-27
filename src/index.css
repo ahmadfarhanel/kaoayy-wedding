@@ -3524,3 +3524,29 @@ textarea.guestbook-input { min-height: 128px; padding-bottom: 1.7rem; }
   pointer-events: none;
   translate: 0 10px;
 }
+
+
+/* ===== HERO "LIHAT UNDANGAN" — POSITIONING ===== */
+.opened-invitation-hero .opened-scroll-cue {
+  margin: 1.15rem auto 0;
+}
+.opened-invitation-hero .hero-section-illustration {
+  margin-top: .9rem;
+}
+@media (max-width: 560px) {
+  .opened-invitation-hero .opened-scroll-cue { margin-top: 1rem; }
+  .opened-invitation-hero .hero-section-illustration { margin-top: .7rem; }
+}
+
+/* ===== HERO CUE - MORE TOP SPACE ===== */
+.opened-invitation-hero .opened-scroll-cue {
+  margin: 2.1rem auto 0;
+}
+@media (max-width: 560px) {
+  .opened-invitation-hero .opened-scroll-cue { margin-top: 1.75rem; }
+}
+
+/* ===== HERO CUE - ADEQUATE SPACE ON SMALL DEVICES ===== */
+@media (max-width: 560px) {
+  .opened-invitation-hero .opened-scroll-cue { margin-top: 2.1rem; }
+}
