@@ -27,7 +27,7 @@ export default async function handler(req, res) {
 
   let html = ''
   try {
-    const page = await fetch(new URL('/index.html', origin))
+    const page = await fetch(new URL('/app.html', origin))
     html = await page.text()
   } catch {
     html = ''
